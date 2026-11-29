@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SUZY</title>
+<style>
+/* VOICE appli de poche, pop et chaleureuse, aux couleurs du logo SUZY
+   IDEA un carnet de musicien : la fiche, le trombi, l'agenda des pupitres
+   PICTURE le logo rond SUZY dessiné, puis les grandes tuiles du menu
+   COLOUR noir profond, rouge SUZY #FF2E4D, bleu ciel #1FB6FF, jaune #FFD23F, blanc
+   TYPE pile système Android (Roboto), titres très gras
+   LAYOUT un seul écran à la fois, plein téléphone, barre du haut + contenu défilant */
+:root{--bg:#0b0b0f;--card:#17171f;--line:#2a2a36;--ink:#ffffff;--soft:#a9a9bb;--red:#ff2e4d;--blue:#1fb6ff;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#000;border-bottom:1px solid var(--line);min-height:60px}
+.bar h2{margin:0;font-size:20px;font-weight:800;flex:1}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:#fff;font-size:22px}
+.body{flex:1;overflow-y:auto;padding:18px 16px 28px}
+h1{font-size:30px;line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing:-.01em}
+.soft{color:var(--soft);font-size:14px}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+input,select,textarea{width:100%;font:16px Roboto,system-ui,sans-serif;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:#fff;min-height:50px}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font:800 17px Roboto,system-ui,sans-serif;margin-top:22px}
+.btn.alt{background:transparent;border:2px solid var(--line);color:var(--soft);font-weight:700}
+.btn:active,.tile:active{transform:scale(.98)}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.logo{display:block;width:170px;height:170px;margin:18px auto 10px}
+.center{text-align:center}
+.photo{display:grid;place-items:center;width:120px;height:120px;border-radius:50%;margin:8px auto 4px;background:var(--card);border:3px dashed var(--blue);overflow:hidden;color:var(--blue);font-weight:700;font-size:14px;text-align:center;padding:10px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo.has{border-style:solid;padding:0}
+.hello{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px;border:1px solid var(--line)}
+.av{width:58px;height:58px;border-radius:50%;flex:none;overflow:hidden;background:var(--line);display:grid;place-items:center;font-weight:900;font-size:22px}
+.av img{width:100%;height:100%;object-fit:cover}
+.tiles{display:grid;gap:14px;margin-top:18px}
+.tile{display:flex;align-items:center;gap:16px;border:0;border-radius:22px;padding:22px 18px;color:#fff;text-align:left;font:inherit;min-height:110px}
+.tile .n{font:900 44px/1 Roboto,system-ui,sans-serif;opacity:.35;width:34px}
+.tile b{display:block;font-size:21px;font-weight:900}
+.tile span{font-size:14px;opacity:.9}
+.t1{background:var(--red)}.t2{background:#0f7fc0}.t3{background:var(--card);border:2px dashed var(--line)!important;color:var(--soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:4px -16px 10px;padding-left:16px;padding-right:16px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:#fff;font:600 14px Roboto,system-ui,sans-serif}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#000}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mate{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center}
+.mate .av{width:76px;height:76px;margin:0 auto 8px;font-size:26px}
+.mate b{display:block;font-size:15px}
+.mate span{display:block;font-size:13px;color:var(--soft)}
+.mate.me{border-color:var(--red)}
+.ev{display:grid;grid-template-columns:62px 1fr;gap:12px;margin-bottom:12px}
+.ev .d{text-align:center;background:var(--gold);color:#000;border-radius:14px;padding:8px 4px;font-weight:900;font-size:24px;line-height:1;align-self:start}
+.ev .d small{display:block;font-size:12px;font-weight:700;margin-top:3px}
+.ev .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ev .c b{display:block}
+.ev.rep .d{background:var(--blue)}
+.ev.exc .d{background:var(--red);color:#fff}
+.ev.past{opacity:.5}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;margin-top:6px;background:var(--line)}
+.sec{font-size:13px;font-weight:800;color:var(--soft);margin:20px 0 10px}
+.note{font-size:13px;color:var(--soft);margin-top:14px;text-align:center}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;background:#fff;color:#000;padding:13px 16px;border-radius:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- 1. CONNEXION -->
+<section class="screen" id="s-login">
+  <div class="body">
+    <svg class="logo" viewBox="0 0 200 200" aria-label="SUZY">
+      <circle cx="100" cy="100" r="96" fill="#1fb6ff"/>
+      <circle cx="100" cy="100" r="74" fill="#ffd23f"/>
+      <g fill="#ff2e4d" opacity=".35"><circle cx="70" cy="70" r="5"/><circle cx="130" cy="72" r="5"/><circle cx="100" cy="56" r="5"/><circle cx="62" cy="110" r="5"/><circle cx="138" cy="112" r="5"/><circle cx="84" cy="140" r="5"/><circle cx="118" cy="142" r="5"/></g>
+      <text x="100" y="116" text-anchor="middle" font-family="Roboto,Arial" font-weight="900" font-size="46" fill="#ff2e4d" stroke="#000" stroke-width="3" paint-order="stroke">SUZY</text>
+      <path id="arc" d="M30 100 A70 70 0 0 1 170 100" fill="none"/>
+      <text font-family="Roboto,Arial" font-weight="700" font-size="13" fill="#000"><textPath href="#arc" startOffset="50%" text-anchor="middle">LOGICIEL POUR HARMONIE</textPath></text>
+    </svg>
+    <h1 class="center">Bienvenue</h1>
+    <p class="soft center">Connectez-vous avec les mêmes identifiants que sur le site de l'harmonie.</p>
+    <form id="f-login" autocomplete="on">
+      <label for="l-id">Identifiant ou e-mail</label>
+      <input id="l-id" autocomplete="username" autocapitalize="none" required>
+      <label for="l-pw">Mot de passe</label>
+      <input id="l-pw" type="password" autocomplete="current-password" required>
+      <div class="err" id="l-err"></div>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <p class="note">Version d'essai : la vérification des identifiants avec le site sera branchée à l'étape suivante.</p>
+  </div>
+</section>
+
+<!-- 2. MA FICHE -->
+<section class="screen" id="s-fiche">
+  <div class="bar"><button class="back" id="fiche-back" aria-label="Retour" hidden>‹</button><h2>Ma fiche musicien</h2></div>
+  <div class="body">
+    <p class="soft" id="fiche-intro">Avant de commencer, présentez-vous aux autres musiciens.</p>
+    <form id="f-fiche">
+      <label for="p-photo" class="center" style="margin-top:6px">Ma photo</label>
+      <label for="p-photo" class="photo" id="photo-box">Toucher pour ajouter une photo</label>
+      <input id="p-photo" type="file" accept="image/*" hidden>
+      <label for="p-nom">Prénom et nom</label>
+      <input id="p-nom" required>
+      <label for="p-inst">Mon instrument</label>
+      <select id="p-inst" required></select>
+      <label for="p-adr">Mon adresse</label>
+      <input id="p-adr" autocomplete="street-address" required>
+      <label for="p-com">Un mot sur moi <span class="soft">(facultatif)</span></label>
+      <textarea id="p-com" placeholder="Depuis combien de temps vous jouez, ce que vous aimez jouer…"></textarea>
+      <div class="err" id="p-err"></div>
+      <button class="btn" type="submit">Enregistrer ma fiche</button>
+    </form>
+  </div>
+</section>
+
+<!-- 3. MENU -->
+<section class="screen" id="s-menu">
+  <div class="bar"><h2>SUZY</h2><button class="back" id="logout" aria-label="Se déconnecter" style="font-size:15px;width:auto;padding:0 14px;border-radius:22px">Quitter</button></div>
+  <div class="body">
+    <div class="hello" id="hello"></div>
+    <div class="tiles">
+      <button class="tile t1" data-go="trombi"><span class="n">1</span><span><b>Trombinoscope</b><span>Les visages de l'harmonie, pupitre par pupitre</span></span></button>
+      <button class="tile t2" data-go="agenda"><span class="n">2</span><span><b>Agenda</b><span>Répétitions et concerts</span></span></button>
+      <button class="tile t3" data-soon="1"><span class="n">3</span><span><b>Bientôt</b><span>Troisième rubrique à choisir</span></span></button>
+    </div>
+    <button class="btn alt" data-go="fiche">Modifier ma fiche</button>
+  </div>
+</section>
+
+<!-- 4. TROMBINOSCOPE -->
+<section class="screen" id="s-trombi">
+  <div class="bar"><button class="back" data-go="menu" aria-label="Retour">‹</button><h2>Trombinoscope</h2></div>
+  <div class="body">
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note">À part votre fiche, les musiciens affichés sont des exemples.</p>
+  </div>
+</section>
+
+<!-- 5. AGENDA -->
+<section class="screen" id="s-agenda">
+  <div class="bar"><button class="back" data-go="menu" aria-label="Retour">‹</button><h2>Agenda</h2></div>
+  <div class="body" id="agenda"></div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const INSTR=['Flûte','Hautbois','Basson','Clarinette','Clarinette basse','Saxophone alto','Saxophone ténor','Saxophone baryton','Trompette','Cornet','Cor','Trombone','Euphonium','Tuba','Contrebasse','Percussions','Batterie','Direction'];
+const PUP=[['Tous',null],['Bois',['Flûte','Hautbois','Basson','Clarinette','Clarinette basse']],['Saxophones',['Saxophone alto','Saxophone ténor','Saxophone baryton']],['Cuivres',['Trompette','Cornet','Cor','Trombone','Euphonium','Tuba']],['Percussions',['Percussions','Batterie']],['Autres',['Contrebasse','Direction']]];
+const SAMPLE=[
+ {nom:'Claire Dumont',inst:'Flûte'},{nom:'Julien Lefebvre',inst:'Clarinette'},{nom:'Sophie Martin',inst:'Saxophone alto'},
+ {nom:'Paul Delattre',inst:'Trompette'},{nom:'Inès Caron',inst:'Cor'},{nom:'Hugo Lemaire',inst:'Trombone'},
+ {nom:'Léa Duhamel',inst:'Tuba'},{nom:'Thomas Leroy',inst:'Percussions'}];
+const AGENDA=[
+ {sec:'Répétitions'},
+ {rep:true,d:'—',m:'chaque sem.',t:'Répétition hebdomadaire',w:'Jour et horaire à indiquer par le directeur'},
+ {sec:'Répétitions exceptionnelles'},
+ {exc:true,d:'—',m:'à venir',t:'Aucune répétition exceptionnelle prévue',w:'Elles apparaîtront ici dès qu\'elles seront fixées'},
+ {sec:'Concerts'},
+ {d:'14',m:'nov.',t:'Concert de la Sainte-Cécile',w:'Église de Beuvry · 19 h',past:true},
+ {d:'27',m:'mars',t:'Concert de printemps',w:'PACBO, Orchies · horaire à préciser'}
+];
+
+let state={user:store.get('suzy.user'),fiche:store.get('suzy.fiche'),pup:'Tous',cur:null,hist:[]};
+$('#p-inst').innerHTML='<option value="">Choisir…</option>'+INSTR.map(i=>`<option>${esc(i)}</option>`).join('');
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
+const initials=n=>esc(String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
+const avatar=f=>f&&f.photo?`<img src="${f.photo}" alt="">`:initials(f&&f.nom);
+
+function show(id,push=true){
+  if(push&&state.cur&&state.cur!==id)state.hist.push(state.cur);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  state.cur=id;
+  if(id==='menu'){state.hist=[];drawMenu()}
+  if(id==='trombi')drawTrombi();
+  if(id==='agenda')drawAgenda();
+  if(id==='fiche')fillFiche();
+}
+window.suzyBack=function(){
+  if(state.cur==='login'||state.cur==='menu')return false;
+  if(state.cur==='fiche'&&!state.fiche)return false;
+  show(state.hist.pop()||'menu',false);return true;
+};
+
+function start(){show(!state.user?'login':!state.fiche?'fiche':'menu')}
+
+$('#f-login').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('#l-id').value.trim(),pw=$('#l-pw').value;
+  if(!id||!pw){$('#l-err').textContent='Indiquez votre identifiant et votre mot de passe.';return}
+  state.user={id};store.set('suzy.user',state.user);$('#l-pw').value='';$('#l-err').textContent='';
+  start();
+});
+
+let photo=null;
+function setPhoto(src){photo=src;const b=$('#photo-box');if(src){b.classList.add('has');b.innerHTML=`<img src="${src}" alt="Ma photo">`}else{b.classList.remove('has');b.textContent='Toucher pour ajouter une photo'}}
+$('#p-photo').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const img=new Image(),r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const c=document.createElement('canvas'),s=360,k=Math.min(img.width,img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s);setPhoto(c.toDataURL('image/jpeg',.82))};img.src=r.result};
+  r.readAsDataURL(f);
+});
+function fillFiche(){
+  const f=state.fiche||{};
+  $('#fiche-back').hidden=!state.fiche;
+  $('#fiche-intro').textContent=state.fiche?'Mettez votre fiche à jour quand vous voulez.':'Avant de commencer, présentez-vous aux autres musiciens.';
+  $('#p-nom').value=f.nom||'';$('#p-inst').value=f.inst||'';$('#p-adr').value=f.adr||'';$('#p-com').value=f.com||'';setPhoto(f.photo||null);$('#p-err').textContent='';
+}
+$('#fiche-back').addEventListener('click',()=>window.suzyBack());
+$('#f-fiche').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nom=$('#p-nom').value.trim(),inst=$('#p-inst').value,adr=$('#p-adr').value.trim();
+  if(!photo){$('#p-err').textContent='Ajoutez votre photo pour le trombinoscope.';return}
+  if(!nom||!inst||!adr){$('#p-err').textContent='Le nom, l\'instrument et l\'adresse sont obligatoires.';return}
+  const first=!state.fiche;
+  state.fiche={nom,inst,adr,com:$('#p-com').value.trim(),photo};store.set('suzy.fiche',state.fiche);
+  toast(first?'Fiche enregistrée, bienvenue !':'Fiche mise à jour');show('menu');
+});
+
+function drawMenu(){
+  const f=state.fiche;
+  $('#hello').innerHTML=`<div class="av">${avatar(f)}</div><div><b style="font-size:18px">Bonjour ${esc((f.nom||'').split(' ')[0])} !</b><div class="soft">${esc(f.inst)}</div></div>`;
+}
+function drawTrombi(){
+  $('#chips').innerHTML=PUP.map(([n])=>`<button class="${n===state.pup?'on':''}" data-pup="${esc(n)}">${esc(n)}</button>`).join('');
+  const all=[{...state.fiche,me:true},...SAMPLE];
+  const set=(PUP.find(p=>p[0]===state.pup)||[])[1];
+  const list=all.filter(m=>!set||set.includes(m.inst));
+  $('#grid').innerHTML=list.map(m=>`<div class="mate ${m.me?'me':''}"><div class="av">${avatar(m)}</div><b>${esc(m.nom)}${m.me?' (moi)':''}</b><span>${esc(m.inst)}</span></div>`).join('')||'<p class="soft">Personne dans ce pupitre pour l\'instant.</p>';
+}
+function drawAgenda(){
+  $('#agenda').innerHTML=AGENDA.map(a=>a.sec?`<div class="sec">${esc(a.sec)}</div>`:
+   `<div class="ev ${a.rep?'rep':''} ${a.exc?'exc':''} ${a.past?'past':''}"><div class="d">${esc(a.d)}<small>${esc(a.m)}</small></div><div class="c"><b>${esc(a.t)}</b><div class="soft">${esc(a.w)}</div>${a.past?'<span class="tag">Passé</span>':''}</div></div>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)b.dataset.go==='menu'?window.suzyBack():show(b.dataset.go);
+  if(b.dataset.pup){state.pup=b.dataset.pup;drawTrombi()}
+  if(b.dataset.soon)toast('Cette rubrique arrive bientôt.');
+  if(b.id==='logout'){store.del('suzy.user');state.user=null;show('login')}
+});
+start();
+}
+</script>
+</body>
+</html>
