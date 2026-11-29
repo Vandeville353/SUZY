@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SUZY</string>
+    <string name="hors_ligne_titre">Pas de connexion Internet</string>
+    <string name="hors_ligne_texte">SUZY a besoin d\'Internet pour afficher le site de l\'harmonie. Vérifiez votre Wi-Fi ou vos données mobiles.</string>
+    <string name="reessayer">Réessayer</string>
+</resources>
