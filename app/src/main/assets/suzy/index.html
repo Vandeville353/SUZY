@@ -88,6 +88,13 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#0F2F63;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:transform .25s;max-width:88%;text-align:center}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .empty{padding:18px;text-align:center}
+.choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choice button{height:48px;border-radius:12px;border:1px solid #C5CCD8;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#17458F;cursor:pointer}
+.choice button.on.p{background:#1E7A3C;border-color:#1E7A3C;color:#fff}.choice button.on.e{background:#9A5B00;border-color:#9A5B00;color:#fff}.choice button.on.a{background:#B3261E;border-color:#B3261E;color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+.who span{font-size:13px;padding:6px 10px;border-radius:10px}
+.next .btn{margin-top:12px;height:44px;font-size:15px}
+.ev{cursor:pointer}
 </style>
 </head>
 <body>
@@ -175,6 +182,13 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   <div class="suzy">SUZY</div>
 </section>
 
+<!-- ===================== RÉUNION : QUI VIENT ? ===================== -->
+<section class="screen" id="s-reu">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Qui vient ?</h1></div>
+  <div class="wrap" id="reu"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
 <!-- ===================== CLUB CONTACT ===================== -->
 <section class="screen" id="s-contact">
   <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Club contact</h1></div>
@@ -206,6 +220,8 @@ const FONCTIONS = ['Membre','Président','Président élu','Vice-président','Se
 // Les informations du club (lieu, bureau, membres, calendrier) sont dans le fichier
 // club.json de la branche « rotary » sur GitHub : il suffit de le modifier sur GitHub,
 // sans refaire l'APK. L'appli le relit à chaque ouverture (garde la dernière copie hors ligne).
+// Clé partagée avec le script Google Sheets des présences (même valeur des deux côtés).
+const CLE_PRESENCES = 'zJlvahtqIFTwW5gb';
 const URL_CLUB = 'https://raw.githubusercontent.com/Vandeville353/SUZY/rotary/club.json';
 /* ===================================================================== */
 
@@ -220,6 +236,26 @@ const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.',
 let CLUB={lieu:'',email:'',bureau:[],membres:[],calendrier:[]};
 const setClub=c=>{if(c&&typeof c==='object')CLUB={...CLUB,...c}};
 setClub(store.get('rotary.club'));
+const REPS={p:'Présent',e:'Excusé',a:'Absent'};
+const REP_CODE={'Présent':'p','Excusé':'e','Absent':'a'};
+let ROWS=store.get('rotary.rows')||[];   // réponses de tous les membres [{date,nom,rep}]
+const online=()=>!!CLUB.presences_url;
+const repOf=(date,nom)=>{const r=ROWS.find(x=>x.date===date&&x.nom===nom);return r?REP_CODE[r.rep]:undefined};
+function callSheet(params){
+  const u=CLUB.presences_url+'?'+new URLSearchParams({cle:CLE_PRESENCES,...params,t:Date.now()});
+  return fetch(u,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err||'refus');ROWS=j.rows||[];store.set('rotary.rows',ROWS);return j});
+}
+function syncPres(){
+  if(!online())return;
+  callSheet({action:'list'}).then(()=>{if(['menu','reu','assid'].includes(state.cur))show(state.cur,false)}).catch(()=>{});
+}
+function setRep(date,code){
+  const nom=state.fiche&&state.fiche.nom;if(!nom)return;
+  if(!online()){if(code)state.pres[date]=code;else delete state.pres[date];store.set('rotary.presences',state.pres);show(state.cur,false);return}
+  ROWS=ROWS.filter(x=>!(x.date===date&&x.nom===nom));if(code)ROWS.push({date,nom,rep:REPS[code]});show(state.cur,false);
+  callSheet({action:'set',date,nom,rep:code?REPS[code]:''}).then(()=>{toast('Réponse enregistrée');show(state.cur,false)}).catch(()=>toast('Pas de connexion : réponse non envoyée. Réessayez.'));
+}
+const myRep=date=>online()?repOf(date,state.fiche.nom):state.pres[date];
 let state={user:store.get('rotary.user'),fiche:store.get('rotary.fiche'),pres:store.get('rotary.presences')||{},cur:null,hist:[],q:'',type:'Tout',month:null};
 $('#p-fonc').innerHTML=FONCTIONS.map(f=>`<option>${esc(f)}</option>`).join('');
 
@@ -234,7 +270,7 @@ function show(id,push=true){
   if(push&&state.cur&&state.cur!==id)state.hist.push(state.cur);
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   state.cur=id;window.scrollTo(0,0);
-  ({menu:()=>{state.hist=[];drawMenu()},trombi:drawTrombi,assid:drawAssid,cal:drawCal,contact:drawContact,fiche:fillFiche}[id]||(()=>{}))();
+  ({menu:()=>{state.hist=[];drawMenu()},trombi:drawTrombi,assid:drawAssid,cal:drawCal,contact:drawContact,reu:drawReu,fiche:fillFiche}[id]||(()=>{}))();
 }
 window.suzyBack=function(){
   if(state.cur==='login'||state.cur==='menu')return false;
@@ -283,7 +319,11 @@ function drawMenu(){
   const f=state.fiche;
   $('#hello').innerHTML=`<div class="av">${avatar(f)}</div><div><b style="font-size:20px">RC Lens Louvre</b><div style="color:#C9D6EE;font-size:13px">Bonjour ${esc((f.nom||'').split(' ')[0])} !</div></div>`;
   const n=evs().find(e=>e.date>=today());
-  $('#next').innerHTML=`<small>PROCHAIN RENDEZ-VOUS</small>`+(n?`<b>${esc(dd(n.date).j+' '+dd(n.date).m)} · ${esc(n.titre)}</b><div style="color:#C9D6EE;font-size:13px;margin-top:2px">${esc([n.heure,n.lieu].filter(Boolean).join(' · '))}</div>`:`<b>Aucun rendez-vous inscrit pour l'instant</b>`);
+  const nb=n&&online()?ROWS.filter(x=>x.date===n.date&&x.rep==='Présent').length:null;
+  const mine=n?myRep(n.date):null;
+  $('#next').innerHTML=`<small>PROCHAIN RENDEZ-VOUS</small>`+(n?`<b>${esc(dd(n.date).j+' '+dd(n.date).m)} · ${esc(n.titre)}</b><div style="color:#C9D6EE;font-size:13px;margin-top:2px">${esc([n.heure,n.lieu].filter(Boolean).join(' · '))}</div>`+
+   (nb!==null?`<div style="margin-top:8px;font-size:14px">${nb} présent${nb>1?'s':''} annoncé${nb>1?'s':''}${mine?' · moi : '+REPS[mine].toLowerCase():''}</div>`:'')+
+   `<button class="btn" data-reu="${esc(n.date)}">${mine?'Voir qui vient':'Je réponds · voir qui vient'}</button>`:`<b>Aucun rendez-vous inscrit pour l'instant</b>`);
 }
 
 /* --- trombinoscope --- */
@@ -297,7 +337,7 @@ function drawTrombi(){
 /* --- assiduité --- */
 function drawAssid(){
   const reu=evs().filter(e=>e.type==='Réunion'&&e.date<=today()).reverse();
-  const c={p:0,e:0,a:0};reu.forEach(r=>{const s=state.pres[r.date];if(s)c[s]++});
+  const c={p:0,e:0,a:0};reu.forEach(r=>{const s=myRep(r.date);if(s)c[s]++});
   const marked=c.p+c.e+c.a, pct=marked?Math.round(c.p*100/marked):0;
   $('#assid').innerHTML=`
    <div class="card" style="padding:20px;display:flex;align-items:center;gap:20px"><div class="ring">${marked?pct+' %':'–'}</div>
@@ -305,7 +345,7 @@ function drawAssid(){
    <div class="stats"><div><b style="color:#1E7A3C">${c.p}</b>Présent</div><div><b style="color:#9A5B00">${c.e}</b>Excusé</div><div><b style="color:#B3261E">${c.a}</b>Absent</div></div>
    <div class="h">Réunions passées</div>
    <p class="soft" style="margin:0">Touchez l'étiquette pour indiquer votre présence.</p>
-   <div class="card list">${reu.map(r=>{const s=STAT.find(x=>x[0]===state.pres[r.date]);return `<div class="row"><div class="c"><b>${esc(r.titre)}</b><span class="soft">${esc(dd(r.date).j+' '+dd(r.date).m+' '+dd(r.date).y)}</span></div><button class="tag ${s?s[2]:'t-n'}" data-pres="${esc(r.date)}">${s?s[1]:'À indiquer'}</button></div>`}).join('')||'<div class="empty soft">Les réunions passées du calendrier apparaîtront ici.</div>'}</div>`;
+   <div class="card list">${reu.map(r=>{const s=STAT.find(x=>x[0]===myRep(r.date));return `<div class="row"><div class="c"><b>${esc(r.titre)}</b><span class="soft">${esc(dd(r.date).j+' '+dd(r.date).m+' '+dd(r.date).y)}</span></div><button class="tag ${s?s[2]:'t-n'}" data-pres="${esc(r.date)}">${s?s[1]:'À indiquer'}</button></div>`}).join('')||'<div class="empty soft">Les réunions passées du calendrier apparaîtront ici.</div>'}</div>`;
 }
 
 /* --- calendrier --- */
@@ -315,7 +355,18 @@ function drawCal(){
   $('#m-name').textContent=new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
   $('#cal-chips').innerHTML=['Tout','Réunion','Action','Soirée'].map(t=>`<button class="${t===state.type?'on':''}" data-type="${t}">${t==='Tout'?'Tout':t+'s'}</button>`).join('');
   const list=evs().filter(e=>e.date.startsWith(state.month)&&(state.type==='Tout'||e.type===state.type));
-  $('#cal-list').innerHTML=list.map(e=>`<div class="card ev ${e.date<today()?'past':''}"><div class="date"><b>${esc(dd(e.date).j)}</b>${esc(dd(e.date).m)}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(e.titre)}</b><div class="soft">${esc([e.heure,e.lieu].filter(Boolean).join(' · '))}</div></div><span class="tag ${TYPES[e.type]||'t-r'}" style="cursor:default">${esc(e.type||'')}</span></div>`).join('')||'<div class="card empty soft">Rien de prévu ce mois-ci.</div>';
+  $('#cal-list').innerHTML=list.map(e=>`<div class="card ev ${e.date<today()?'past':''}" role="button" tabindex="0" data-reu="${esc(e.date)}"><div class="date"><b>${esc(dd(e.date).j)}</b>${esc(dd(e.date).m)}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(e.titre)}</b><div class="soft">${esc([e.heure,e.lieu].filter(Boolean).join(' · '))}</div></div><span class="tag ${TYPES[e.type]||'t-r'}" style="cursor:default">${esc(e.type||'')}</span></div>`).join('')||'<div class="card empty soft">Rien de prévu ce mois-ci.</div>';
+}
+function drawReu(){
+  const e=evs().find(x=>x.date===state.reuDate);if(!e){$('#reu').innerHTML='<div class="card empty soft">Rendez-vous introuvable.</div>';return}
+  const mine=myRep(e.date), past=e.date<today();
+  const by=k=>online()?ROWS.filter(x=>x.date===e.date&&x.rep===REPS[k]).map(x=>x.nom):(mine===k?[state.fiche.nom]:[]);
+  const grp=(k,cls,label)=>{const l=by(k);return `<div class="h">${label} (${l.length})</div><div class="card who">${l.map(n=>`<span class="${cls}">${esc(n)}${n===state.fiche.nom?' (moi)':''}</span>`).join('')||'<span class="soft" style="padding:0">Personne pour l\'instant</span>'}</div>`};
+  $('#reu').innerHTML=`<div class="card ev" style="cursor:default"><div class="date"><b>${esc(dd(e.date).j)}</b>${esc(dd(e.date).m)}</div><div style="flex:1;min-width:0"><b style="font-size:16px">${esc(e.titre)}</b><div class="soft">${esc([e.heure,e.lieu].filter(Boolean).join(' · '))}</div></div></div>
+   <div class="h">${past?'J\'étais :':'Je serai :'}</div>
+   <div class="choice">${['p','e','a'].map(k=>`<button class="${k} ${mine===k?'on':''}" data-rep="${k}">${REPS[k]}</button>`).join('')}</div>
+   ${online()?'':'<p class="soft" style="margin:0">Les réponses des autres membres s\'afficheront quand le tableau Google Sheets sera relié.</p>'}
+   ${grp('p','t-p','Présents')}${grp('e','t-e','Excusés')}${grp('a','t-a','Absents')}`;
 }
 function moveMonth(k){const [y,m]=state.month.split('-').map(Number);const d=new Date(y,m-1+k,1);state.month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');drawCal()}
 $('#m-prev').addEventListener('click',()=>moveMonth(-1));
@@ -336,10 +387,12 @@ $('#send').addEventListener('click',()=>{
 
 /* --- clics --- */
 document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-reu]');if(r&&!r.matches('[data-rep]')){state.reuDate=r.dataset.reu;show('reu');return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go)b.dataset.go==='menu'?(window.suzyBack()||show('menu')):show(b.dataset.go);
   if(b.dataset.type){state.type=b.dataset.type;drawCal()}
-  if(b.dataset.pres){const d=b.dataset.pres,o=['p','e','a',undefined],i=o.indexOf(state.pres[d]);const n=o[(i+1)%o.length];if(n)state.pres[d]=n;else delete state.pres[d];store.set('rotary.presences',state.pres);drawAssid()}
+  if(b.dataset.pres){const d=b.dataset.pres,o=['p','e','a',undefined],i=o.indexOf(myRep(d));setRep(d,o[(i+1)%o.length])}
+  if(b.dataset.rep){const k=b.dataset.rep;setRep(state.reuDate,myRep(state.reuDate)===k?undefined:k)}
   if(b.id==='logout'){store.del('rotary.user');state.user=null;show('login')}
 });
 start();
@@ -347,7 +400,10 @@ start();
 fetch(URL_CLUB+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
   if(!c)return;setClub(c);store.set('rotary.club',CLUB);
   if(state.cur&&state.cur!=='login'&&state.cur!=='fiche')show(state.cur,false);
+  syncPres();
 }).catch(()=>{});
+syncPres();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPres()});
 // en cas de bug : message visible au lieu d'une appli figée
 window.addEventListener('error',e=>toast('Erreur : '+(e.message||'inconnue')));
 }

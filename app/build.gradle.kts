@@ -11,8 +11,18 @@ android {
         applicationId = "fr.rclenslouvre.suzy"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // Clé fixe : chaque nouvel APK s'installe par-dessus l'ancien sans désinstaller
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
