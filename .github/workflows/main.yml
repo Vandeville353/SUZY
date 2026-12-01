@@ -24,6 +24,22 @@ jobs:
           ./gradlew assembleStandardDebug assemblePlusDebug
           cp app/build/outputs/apk/standard/debug/app-standard-debug.apk RC-Lens-Louvre.apk
           cp app/build/outputs/apk/plus/debug/app-plus-debug.apk RC-Lens-Louvre-Plus.apk
+      # Version web (iPhone) : publiée sur la branche gh-pages (GitHub Pages)
+      - name: Publier la version web
+        run: |
+          rm -rf site && mkdir -p site/simple site/plus
+          cp -r web/. site/
+          cp -r app/src/main/assets/suzy/. site/simple/
+          cp -r app/src/main/assets/suzy/. site/plus/
+          cp -r app/src/plus/assets/suzy/. site/plus/
+          sed -i 's/content="RC Lens Louvre">/content="RC Lens Plus">/; s/<title>SUZY – RC Lens Louvre</<title>RC Lens Plus</' site/plus/index.html
+          touch site/.nojekyll
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Version web ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
       - uses: actions/upload-artifact@v4
         with:
           name: SUZY-Rotary-apk
