@@ -201,26 +201,12 @@ const IDENTIFIANT = 'll';
 // Mot de passe donné par le président. Laissé vide : tout mot de passe est accepté.
 const MOT_DE_PASSE = '';
 
-const LIEU = 'Adresse et jour/heure des réunions à indiquer';
-const EMAIL_CLUB = '';            // ex. 'contact@rclenslouvre.fr' (bouton « Envoyer »)
-
 const FONCTIONS = ['Membre','Président','Président élu','Vice-président','Secrétaire','Trésorier','Protocole','Past-président'];
 
-// Le bureau (page Club contact)
-const BUREAU = [
-  // { nom:'Prénom Nom', fonction:'Président', tel:'06 00 00 00 00', email:'adresse@exemple.fr' },
-];
-
-// Les membres (trombinoscope). La fiche de la personne connectée s'ajoute toute seule.
-const MEMBRES = [
-  // { nom:'Prénom Nom', fonction:'Membre' },
-];
-
-// Calendrier. type : 'Réunion', 'Action' ou 'Soirée'. date au format AAAA-MM-JJ.
-// Les réunions passées apparaissent dans « Assiduité ».
-const CALENDRIER = [
-  // { date:'2027-01-12', heure:'19 h 30', lieu:'Lieu', titre:'Réunion statutaire', type:'Réunion' },
-];
+// Les informations du club (lieu, bureau, membres, calendrier) sont dans le fichier
+// club.json de la branche « rotary » sur GitHub : il suffit de le modifier sur GitHub,
+// sans refaire l'APK. L'appli le relit à chaque ouverture (garde la dernière copie hors ligne).
+const URL_CLUB = 'https://raw.githubusercontent.com/Vandeville353/SUZY/rotary/club.json';
 /* ===================================================================== */
 
 {
@@ -231,6 +217,9 @@ const TYPES={'Réunion':'t-r','Action':'t-o','Soirée':'t-s'};
 const STAT=[['p','Présent','t-p'],['e','Excusé','t-e'],['a','Absent','t-a']];
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
+let CLUB={lieu:'',email:'',bureau:[],membres:[],calendrier:[]};
+const setClub=c=>{if(c&&typeof c==='object')CLUB={...CLUB,...c}};
+setClub(store.get('rotary.club'));
 let state={user:store.get('rotary.user'),fiche:store.get('rotary.fiche'),pres:store.get('rotary.presences')||{},cur:null,hist:[],q:'',type:'Tout',month:null};
 $('#p-fonc').innerHTML=FONCTIONS.map(f=>`<option>${esc(f)}</option>`).join('');
 
@@ -238,7 +227,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const initials=n=>esc(String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
 const avatar=f=>f&&f.photo?`<img src="${f.photo}" alt="">`:initials(f&&f.nom);
 const today=()=>{const d=new Date();return d.toISOString().slice(0,10)};
-const evs=()=>CALENDRIER.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)).sort((a,b)=>a.date.localeCompare(b.date));
+const evs=()=>CLUB.calendrier.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)).sort((a,b)=>a.date.localeCompare(b.date));
 const dd=d=>{const [y,m,j]=d.split('-');return {j:String(+j),m:MOIS[+m-1],y}};
 
 function show(id,push=true){
@@ -300,7 +289,7 @@ function drawMenu(){
 /* --- trombinoscope --- */
 $('#q').addEventListener('input',e=>{state.q=e.target.value.toLowerCase();drawTrombi()});
 function drawTrombi(){
-  const all=[{...state.fiche,me:true},...MEMBRES.filter(m=>m.nom!==state.fiche.nom)];
+  const all=[{...state.fiche,me:true},...CLUB.membres.filter(m=>m.nom!==state.fiche.nom)];
   const list=all.filter(m=>!state.q||(m.nom+' '+(m.fonction||'')).toLowerCase().includes(state.q));
   $('#grid').innerHTML=list.map(m=>`<div class="card mate ${m.me?'me':''}"><div class="av">${avatar(m)}</div><b>${esc(m.nom)}${m.me?' (moi)':''}</b><span>${esc(m.fonction||'Membre')}</span></div>`).join('')||'<p class="soft">Aucun membre trouvé.</p>';
 }
@@ -334,13 +323,13 @@ $('#m-next').addEventListener('click',()=>moveMonth(1));
 
 /* --- contact --- */
 function drawContact(){
-  $('#lieu').textContent=LIEU;
-  $('#bureau').innerHTML=BUREAU.map(p=>`<div class="row"><div class="av" style="width:44px;height:44px">${initials(p.nom)}</div><div class="c"><b>${esc(p.nom)}</b><span class="soft">${esc(p.fonction)}</span></div>${p.tel?`<a class="call tel" href="tel:${esc(p.tel.replace(/\s/g,''))}" aria-label="Appeler ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>`:''}${p.email?`<a class="call mail" href="mailto:${esc(p.email)}" aria-label="Écrire à ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>`:''}</div>`).join('')||'<div class="empty soft">Les coordonnées du bureau seront ajoutées prochainement.</div>';
+  $('#lieu').textContent=CLUB.lieu||'À indiquer';
+  $('#bureau').innerHTML=CLUB.bureau.map(p=>`<div class="row"><div class="av" style="width:44px;height:44px">${initials(p.nom)}</div><div class="c"><b>${esc(p.nom)}</b><span class="soft">${esc(p.fonction)}</span></div>${p.tel?`<a class="call tel" href="tel:${esc(p.tel.replace(/\s/g,''))}" aria-label="Appeler ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>`:''}${p.email?`<a class="call mail" href="mailto:${esc(p.email)}" aria-label="Écrire à ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>`:''}</div>`).join('')||'<div class="empty soft">Les coordonnées du bureau seront ajoutées prochainement.</div>';
 }
 $('#send').addEventListener('click',()=>{
   const t=$('#msg').value.trim();
   if(!t){toast('Écrivez d\'abord votre message.');return}
-  const to=EMAIL_CLUB||(BUREAU.find(p=>p.email)||{}).email;
+  const to=CLUB.email||(CLUB.bureau.find(p=>p.email)||{}).email;
   if(!to){toast('L\'adresse du club n\'est pas encore renseignée.');return}
   location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('Message de '+(state.fiche.nom||'un membre')+' (appli RC Lens Louvre)')+'&body='+encodeURIComponent(t);
 });
@@ -354,6 +343,13 @@ document.addEventListener('click',e=>{
   if(b.id==='logout'){store.del('rotary.user');state.user=null;show('login')}
 });
 start();
+// mise à jour des informations du club depuis GitHub
+fetch(URL_CLUB+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
+  if(!c)return;setClub(c);store.set('rotary.club',CLUB);
+  if(state.cur&&state.cur!=='login'&&state.cur!=='fiche')show(state.cur,false);
+}).catch(()=>{});
+// en cas de bug : message visible au lieu d'une appli figée
+window.addEventListener('error',e=>toast('Erreur : '+(e.message||'inconnue')));
 }
 </script>
 </body>

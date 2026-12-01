@@ -1,0 +1,40 @@
+{
+  "lieu": "Adresse et jour/heure des réunions à indiquer",
+  "email": "",
+  "bureau": [
+    {
+      "nom": "Prénom Nom",
+      "fonction": "Président",
+      "tel": "",
+      "email": ""
+    },
+    {
+      "nom": "Prénom Nom",
+      "fonction": "Secrétaire",
+      "tel": "",
+      "email": ""
+    },
+    {
+      "nom": "Prénom Nom",
+      "fonction": "Trésorier",
+      "tel": "",
+      "email": ""
+    }
+  ],
+  "membres": [
+    {
+      "nom": "Prénom Nom",
+      "fonction": "Membre",
+      "photo": ""
+    }
+  ],
+  "calendrier": [
+    {
+      "date": "2026-12-08",
+      "heure": "19 h 30",
+      "lieu": "Lieu à indiquer",
+      "titre": "Exemple à remplacer",
+      "type": "Réunion"
+    }
+  ]
+}
