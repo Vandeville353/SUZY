@@ -43,7 +43,9 @@ function doPost(e) {
   const c = p.club, txt = (v, n) => String(v || '').trim().slice(0, n || 200);
   const liste = (l, cles) => (Array.isArray(l) ? l : []).slice(0, 300).map(r => {
     const o = {}; cles.forEach(k => { o[k] = txt(r && r[k]); }); return o; });
+  const m = c.monde || {};
   const club = {
+    monde: { president: txt(m.president), annee: txt(m.annee, 20), convention_date: /^\d{4}-\d{2}-\d{2}$/.test(m.convention_date || '') ? m.convention_date : '', convention_lieu: txt(m.convention_lieu) },
     lieu: txt(c.lieu, 300), email: txt(c.email),
     bureau: liste(c.bureau, ['nom', 'fonction', 'tel', 'email']),
     membres: liste(c.membres, ['nom', 'fonction', 'photo']),
