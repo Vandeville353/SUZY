@@ -5,6 +5,9 @@ on:
     branches: [ rotary ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,8 +22,18 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk RC-Lens-Louvre.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SUZY-Rotary-apk
-          path: app/build/outputs/apk/debug/*.apk
-
+          path: RC-Lens-Louvre.apk
+      # L'APK seul (sans zip), téléchargeable directement depuis la page « Releases »
+      - name: Publier l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete rotary-apk --yes --cleanup-tag || true
+          gh release create rotary-apk RC-Lens-Louvre.apk \
+            --target "${{ github.sha }}" \
+            --title "Appli RC Lens Louvre (dernière version)" \
+            --notes "Toucher RC-Lens-Louvre.apk pour le télécharger, puis l'ouvrir sur le téléphone Android."
