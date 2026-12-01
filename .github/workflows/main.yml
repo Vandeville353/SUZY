@@ -1,8 +1,8 @@
-name: Fabriquer l'APK de SUZY
+name: Fabriquer l'APK de SUZY Rotary
 
 on:
   push:
-    branches: [ main ]
+    branches: [ rotary ]
   workflow_dispatch:
 
 jobs:
@@ -21,6 +21,6 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: SUZY-apk
+          name: SUZY-Rotary-apk
           path: app/build/outputs/apk/debug/*.apk
 

@@ -1,44 +1,25 @@
-# SUZY – Appli pour harmonie
+# SUZY – version Rotary Club Lens Louvre
 
-Application Android de l'Harmonie municipale de Beuvry-la-Forêt.
-Elle affiche le site **harmoniebeuvry.blog** en plein écran, comme une vraie appli.
+Appli Android des membres du Rotary Club Lens Louvre (moteur SUZY).
+Nom sous l'icône : « RC Lens Louvre ». Identifiant Android : `fr.rclenslouvre.suzy`
+(différent de l'appli de l'harmonie : les deux peuvent être installées sur le même téléphone).
 
 ## Fonctionnement
+1. Démarrage : roue Rotary et « RC Lens Louvre » sur fond bleu (2 secondes).
+2. Connexion : identifiant `ll`, mot de passe donné par le président du club.
+3. Première fois : le membre crée sa fiche (photo, nom, fonction, téléphone, e-mail, quelques mots).
+4. Menu : Trombinoscope · Assiduité · Calendrier · Club contact.
 
-1. **Démarrage** : logo SUZY au centre d'un fond noir (environ 2 secondes, ou jusqu'à ce que la page soit prête).
-2. **Connexion d'abord** : au premier lancement, l'appli ouvre la page
-   <https://harmoniebeuvry.blog/connexion-suzy/>. On s'y connecte avec **les mêmes identifiants que sur le site**.
-   - « Se souvenir de moi » est coché automatiquement : on reste connecté d'un lancement à l'autre.
-   - Sans connexion, seules les pages de connexion, d'inscription, de mot de passe oublié, d'aide et de données personnelles sont accessibles.
-   - Après une déconnexion, l'appli revient à la page de connexion.
-3. **Ensuite** : le site s'affiche normalement, avec les espaces membres.
-   - Les liens extérieurs (HelloAsso, YouTube, Facebook, e-mail, téléphone…) s'ouvrent dans l'appli adaptée du téléphone.
-   - Les partitions et documents se téléchargent dans le dossier « Téléchargements ».
-   - Bouton Retour du téléphone = page précédente. Tirer vers le bas en haut de page = actualiser.
-   - Sans Internet : écran « Pas de connexion Internet » avec un bouton « Réessayer ».
+## À compléter (fichier `app/src/main/assets/suzy/index.html`, partie « RÉGLAGES DU CLUB »)
+- `MOT_DE_PASSE` : le mot de passe du club (vide = tout mot de passe accepté).
+- `LIEU`, `EMAIL_CLUB` : lieu des réunions, adresse e-mail du club.
+- `BUREAU` : président, secrétaire, trésorier… (nom, fonction, téléphone, e-mail).
+- `MEMBRES` : les membres du trombinoscope.
+- `CALENDRIER` : réunions, actions et soirées (date au format AAAA-MM-JJ).
 
-## Ouvrir et compiler le projet
+## Fabriquer l'APK (GitHub)
+Chaque envoi sur la branche `main` lance la fabrication (onglet **Actions** › « Fabriquer l'APK de SUZY Rotary »).
+À la fin, l'APK se télécharge dans **Artifacts › SUZY-Rotary-apk**. On peut aussi relancer avec **Run workflow**.
 
-1. Installer **Android Studio** (gratuit) : <https://developer.android.com/studio>
-2. *File > Open* → choisir le dossier **SUZY**. Android Studio télécharge ce qu'il faut (quelques minutes la première fois).
-3. Brancher un téléphone Android (mode développeur activé) ou utiliser un émulateur, puis cliquer sur ▶ *Run*.
-
-## Publier sur le Play Store
-
-1. *Build > Generate Signed App Bundle / APK* → **Android App Bundle** → créer une clé de signature
-   (⚠️ garder précieusement le fichier de clé et son mot de passe : ils seront nécessaires pour chaque mise à jour).
-2. Compte développeur Google Play (frais unique de 25 $) : <https://play.google.com/console>
-3. Créer l'application :
-   - **Titre sur le Play Store : « Appli pour harmonie »**
-   - Nom sous l'icône du téléphone : « SUZY » (modifiable dans `app/src/main/res/values/strings.xml`).
-   - Icône Play Store : `icone-play-store-512.png` (fournie à part).
-4. Envoyer le fichier `.aab`, remplir la fiche (description, captures d'écran, politique de confidentialité :
-   <https://harmoniebeuvry.blog/donnees-personnelles-cookies/>), puis lancer un test interne avant la publication.
-
-## Réglages utiles (fichier `MainActivity.kt`)
-
-- `DUREE_LOGO_MS` : durée minimale du logo au démarrage (2000 = 2 secondes).
-- `PAGE_CONNEXION` : page de connexion ouverte au premier lancement.
-- `PAGES_LIBRES` : pages visibles sans être connecté.
-
-Pour chaque nouvelle version publiée, augmenter `versionCode` (1, 2, 3…) et `versionName` dans `app/build.gradle.kts`.
+Icône Play Store : `icone-play-store-512.png`.
+Pour chaque nouvelle version, augmenter `versionCode` et `versionName` dans `app/build.gradle.kts`.

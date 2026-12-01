@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="#0F2F63">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/rafraichir"
@@ -23,14 +23,14 @@
         android:layout_gravity="top"
         android:indeterminate="false"
         android:max="100"
-        android:progressTint="#FF2E4D" />
+        android:progressTint="#F7A81B" />
 
     <!-- Écran affiché quand il n'y a pas d'Internet -->
     <LinearLayout
         android:id="@+id/hors_ligne"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#000000"
+        android:background="#0F2F63"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
@@ -65,7 +65,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:backgroundTint="#1FB6FF"
+            android:backgroundTint="#F7A81B"
             android:text="@string/reessayer"
             android:textColor="#111111" />
     </LinearLayout>

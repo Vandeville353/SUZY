@@ -1,210 +1,269 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SUZY</title>
+<title>SUZY – RC Lens Louvre</title>
 <style>
-/* VOICE appli de poche, pop et chaleureuse, aux couleurs du logo SUZY
-   IDEA un carnet de musicien : la fiche, le trombi, l'agenda des pupitres
-   PICTURE le logo rond SUZY dessiné, puis les grandes tuiles du menu
-   COLOUR noir profond, rouge SUZY #FF2E4D, bleu ciel #1FB6FF, jaune #FFD23F, blanc
-   TYPE pile système Android (Roboto), titres très gras
-   LAYOUT un seul écran à la fois, plein téléphone, barre du haut + contenu défilant */
-:root{--bg:#0b0b0f;--card:#17171f;--line:#2a2a36;--ink:#ffffff;--soft:#a9a9bb;--red:#ff2e4d;--blue:#1fb6ff;--gold:#ffd23f}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif;overflow:hidden}
-.screen{position:absolute;inset:0;display:none;flex-direction:column}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#F3F5F9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#141A24;-webkit-tap-highlight-color:transparent}
+.screen{display:none;min-height:100%;flex-direction:column}
 .screen.on{display:flex}
-.bar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#000;border-bottom:1px solid var(--line);min-height:60px}
-.bar h2{margin:0;font-size:20px;font-weight:800;flex:1}
-.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:#fff;font-size:22px}
-.body{flex:1;overflow-y:auto;padding:18px 16px 28px}
-h1{font-size:30px;line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing:-.01em}
-.soft{color:var(--soft);font-size:14px}
-label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
-input,select,textarea{width:100%;font:16px Roboto,system-ui,sans-serif;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:#fff;min-height:50px}
-textarea{min-height:96px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font:800 17px Roboto,system-ui,sans-serif;margin-top:22px}
-.btn.alt{background:transparent;border:2px solid var(--line);color:var(--soft);font-weight:700}
-.btn:active,.tile:active{transform:scale(.98)}
-.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
-.logo{display:block;width:170px;height:170px;margin:18px auto 10px}
-.center{text-align:center}
-.photo{display:grid;place-items:center;width:120px;height:120px;border-radius:50%;margin:8px auto 4px;background:var(--card);border:3px dashed var(--blue);overflow:hidden;color:var(--blue);font-weight:700;font-size:14px;text-align:center;padding:10px}
-.photo img{width:100%;height:100%;object-fit:cover}
+.top{background:#0F2F63;color:#fff;padding:20px 12px 18px;display:flex;align-items:center;gap:8px}
+.top h1{margin:0;font-size:20px}
+.back{width:44px;height:44px;border:0;border-radius:22px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.back svg{stroke:#fff}
+.wrap{padding:20px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(15,47,99,.1)}
+.soft{color:#5B6678;font-size:13px}
+label{font-size:13px;font-weight:600;color:#3D4A5C}
+input,textarea,select{width:100%;height:48px;border:1px solid #C5CCD8;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit;background:#fff;color:#141A24}
+textarea{height:96px;padding:12px 14px;resize:none}
+input:focus,textarea:focus,select:focus{outline:2px solid #F7A81B;outline-offset:1px}
+.field{display:flex;flex-direction:column;gap:6px}
+.btn{height:52px;border:0;border-radius:14px;background:#F7A81B;color:#0F2F63;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;border:1px solid #C5CCD8;color:#17458F}
+.err{color:#B3261E;font-size:13px;min-height:18px}
+.suzy{text-align:center;font-size:10px;color:#8A94A6;letter-spacing:2px;padding:20px 0 24px;margin-top:auto}
+/* connexion */
+#s-login{background:#0F2F63}
+.hero{padding:56px 32px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
+.hero img{width:132px;height:auto}
+.hero b{font-size:28px}
+.sheet{flex:1;background:#fff;border-radius:28px 28px 0 0;padding:30px 26px 0;display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-size:20px;color:#0F2F63}
+/* fiche */
+.photo{width:120px;height:120px;border-radius:60px;border:3px dashed #F7A81B;background:#E6ECF7;margin:0 auto;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#17458F;padding:12px;overflow:hidden;cursor:pointer}
 .photo.has{border-style:solid;padding:0}
-.hello{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px;border:1px solid var(--line)}
-.av{width:58px;height:58px;border-radius:50%;flex:none;overflow:hidden;background:var(--line);display:grid;place-items:center;font-weight:900;font-size:22px}
+.photo img{width:100%;height:100%;object-fit:cover}
+/* menu */
+.hello{display:flex;align-items:center;gap:14px}
+.av{width:56px;height:56px;border-radius:28px;background:#E6ECF7;border:2px solid #F7A81B;display:flex;align-items:center;justify-content:center;font-weight:700;color:#17458F;overflow:hidden;flex:0 0 auto}
 .av img{width:100%;height:100%;object-fit:cover}
-.tiles{display:grid;gap:14px;margin-top:18px}
-.tile{display:flex;align-items:center;gap:16px;border:0;border-radius:22px;padding:22px 18px;color:#fff;text-align:left;font:inherit;min-height:110px}
-.tile .n{font:900 44px/1 Roboto,system-ui,sans-serif;opacity:.35;width:34px}
-.tile b{display:block;font-size:21px;font-weight:900}
-.tile span{font-size:14px;opacity:.9}
-.t1{background:var(--red)}.t2{background:#0f7fc0}.t3{background:var(--card);border:2px dashed var(--line)!important;color:var(--soft)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:4px -16px 10px;padding-left:16px;padding-right:16px}
-.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:#fff;font:600 14px Roboto,system-ui,sans-serif}
-.chips button.on{background:var(--blue);border-color:var(--blue);color:#000}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mate{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center}
-.mate .av{width:76px;height:76px;margin:0 auto 8px;font-size:26px}
-.mate b{display:block;font-size:15px}
-.mate span{display:block;font-size:13px;color:var(--soft)}
-.mate.me{border-color:var(--red)}
-.ev{display:grid;grid-template-columns:62px 1fr;gap:12px;margin-bottom:12px}
-.ev .d{text-align:center;background:var(--gold);color:#000;border-radius:14px;padding:8px 4px;font-weight:900;font-size:24px;line-height:1;align-self:start}
-.ev .d small{display:block;font-size:12px;font-weight:700;margin-top:3px}
-.ev .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.ev .c b{display:block}
-.ev.rep .d{background:var(--blue)}
-.ev.exc .d{background:var(--red);color:#fff}
-.ev.past{opacity:.5}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;margin-top:6px;background:var(--line)}
-.sec{font-size:13px;font-weight:800;color:var(--soft);margin:20px 0 10px}
-.note{font-size:13px;color:var(--soft);margin-top:14px;text-align:center}
-.toast{position:fixed;left:16px;right:16px;bottom:24px;background:#fff;color:#000;padding:13px 16px;border-radius:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
-.toast.on{opacity:1;transform:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{height:150px;border:0;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(15,47,99,.1);padding:20px 16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-family:inherit;font-size:16px;font-weight:700;color:#0F2F63;cursor:pointer;text-align:left}
+.ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ic.b{background:#E6ECF7}.ic.b svg{stroke:#17458F}
+.ic.o{background:#FDF1DC}.ic.o svg{stroke:#9A5B00}
+svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.next{background:#0F2F63;border-radius:18px;padding:18px 20px;color:#fff}
+.next small{display:block;color:#F7A81B;font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.linkbtn{background:none;border:0;color:#17458F;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:10px}
+/* trombi */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mate{padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.mate .av{width:76px;height:76px;border-radius:38px;border-width:3px;font-size:22px}
+.mate b{font-size:14px;color:#0F2F63}.mate span{font-size:12px;color:#5B6678}
+.mate.me{outline:2px solid #F7A81B}
+/* listes */
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF1F6}
+.row:last-child{border-bottom:0}
+.row .c{flex:1;min-width:0}
+.row b{font-size:14px;display:block}
+.tag{font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;border:0;font-family:inherit;cursor:pointer}
+.t-p{background:#E3F3E8;color:#1E7A3C}.t-e{background:#FDF1DC;color:#9A5B00}.t-a{background:#FBE4E2;color:#B3261E}.t-n{background:#EEF1F6;color:#5B6678}
+.t-r{background:#E6ECF7;color:#17458F}.t-o{background:#FDF1DC;color:#9A5B00}.t-s{background:#EFE7F7;color:#5B2E8C}
+.ring{width:104px;height:104px;border-radius:52px;border:10px solid #F7A81B;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#0F2F63;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;font-size:12px;color:#5B6678}
+.stats b{display:block;font-size:20px}
+.h{font-size:15px;font-weight:700;color:#0F2F63;margin:6px 0 -4px}
+/* calendrier */
+.month{display:flex;align-items:center;justify-content:space-between}
+.month b{font-size:18px;color:#0F2F63;text-transform:capitalize}
+.round{width:44px;height:44px;border-radius:22px;border:1px solid #C5CCD8;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.round svg{stroke:#17458F}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:16px;background:#fff;color:#17458F;border:1px solid #C5CCD8;cursor:pointer}
+.chips button.on{background:#0F2F63;color:#fff;border-color:#0F2F63}
+.ev{padding:14px;display:flex;gap:14px;align-items:center}
+.date{width:54px;height:58px;border-radius:12px;background:#0F2F63;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;color:#fff;font-size:12px;font-weight:600}
+.date b{color:#F7A81B;font-size:18px}
+.ev.past{opacity:.55}
+/* contact */
+.call{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.call.tel{background:#0F2F63}.call.tel svg{stroke:#fff}
+.call.mail{background:#F7A81B}.call.mail svg{stroke:#0F2F63}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#0F2F63;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:transform .25s;max-width:88%;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.empty{padding:18px;text-align:center}
 </style>
 </head>
 <body>
 
-<!-- 1. CONNEXION -->
+<!-- ===================== CONNEXION ===================== -->
 <section class="screen" id="s-login">
-  <div class="body">
-    <svg class="logo" viewBox="0 0 200 200" aria-label="SUZY">
-      <circle cx="100" cy="100" r="96" fill="#1fb6ff"/>
-      <circle cx="100" cy="100" r="74" fill="#ffd23f"/>
-      <g fill="#ff2e4d" opacity=".35"><circle cx="70" cy="70" r="5"/><circle cx="130" cy="72" r="5"/><circle cx="100" cy="56" r="5"/><circle cx="62" cy="110" r="5"/><circle cx="138" cy="112" r="5"/><circle cx="84" cy="140" r="5"/><circle cx="118" cy="142" r="5"/></g>
-      <text x="100" y="116" text-anchor="middle" font-family="Roboto,Arial" font-weight="900" font-size="46" fill="#ff2e4d" stroke="#000" stroke-width="3" paint-order="stroke">SUZY</text>
-      <path id="arc" d="M30 100 A70 70 0 0 1 170 100" fill="none"/>
-      <text font-family="Roboto,Arial" font-weight="700" font-size="13" fill="#000"><textPath href="#arc" startOffset="50%" text-anchor="middle">LOGICIEL POUR HARMONIE</textPath></text>
-    </svg>
-    <h1 class="center">Bienvenue</h1>
-    <p class="soft center">Connectez-vous avec les mêmes identifiants que sur le site de l'harmonie.</p>
-    <form id="f-login" autocomplete="on">
-      <label for="l-id">Identifiant ou e-mail</label>
-      <input id="l-id" autocomplete="username" autocapitalize="none" required>
-      <label for="l-pw">Mot de passe</label>
-      <input id="l-pw" type="password" autocomplete="current-password" required>
-      <div class="err" id="l-err"></div>
-      <button class="btn" type="submit">Se connecter</button>
-    </form>
-    <p class="note">Version d'essai : la vérification des identifiants avec le site sera branchée à l'étape suivante.</p>
+  <div class="hero">
+    <img src="logo.png" alt="Rotary International">
+    <b>RC Lens Louvre</b>
+    <span style="color:#C9D6EE;font-size:14px">Espace des membres</span>
   </div>
+  <form class="sheet" id="f-login" novalidate>
+    <h2>Connexion</h2>
+    <div class="field"><label for="l-id">Identifiant</label><input id="l-id" autocomplete="username" autocapitalize="none" value="ll"></div>
+    <div class="field"><label for="l-pw">Mot de passe</label><input id="l-pw" type="password" autocomplete="current-password"><span class="soft" style="font-size:12px">À demander au président du club</span></div>
+    <div class="err" id="l-err" role="alert"></div>
+    <button class="btn" type="submit">Se connecter</button>
+    <div class="suzy">SUZY</div>
+  </form>
 </section>
 
-<!-- 2. MA FICHE -->
+<!-- ===================== FICHE DU MEMBRE ===================== -->
 <section class="screen" id="s-fiche">
-  <div class="bar"><button class="back" id="fiche-back" aria-label="Retour" hidden>‹</button><h2>Ma fiche musicien</h2></div>
-  <div class="body">
-    <p class="soft" id="fiche-intro">Avant de commencer, présentez-vous aux autres musiciens.</p>
-    <form id="f-fiche">
-      <label for="p-photo" class="center" style="margin-top:6px">Ma photo</label>
-      <label for="p-photo" class="photo" id="photo-box">Toucher pour ajouter une photo</label>
-      <input id="p-photo" type="file" accept="image/*" hidden>
-      <label for="p-nom">Prénom et nom</label>
-      <input id="p-nom" required>
-      <label for="p-inst">Mon instrument</label>
-      <select id="p-inst" required></select>
-      <label for="p-adr">Mon adresse</label>
-      <input id="p-adr" autocomplete="street-address" required>
-      <label for="p-com">Un mot sur moi <span class="soft">(facultatif)</span></label>
-      <textarea id="p-com" placeholder="Depuis combien de temps vous jouez, ce que vous aimez jouer…"></textarea>
-      <div class="err" id="p-err"></div>
-      <button class="btn" type="submit">Enregistrer ma fiche</button>
-    </form>
-  </div>
+  <div class="top"><button class="back" id="fiche-back" aria-label="Retour" hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Ma fiche</h1></div>
+  <form class="wrap" id="f-fiche" novalidate>
+    <p class="soft" id="fiche-intro" style="margin:0"></p>
+    <label class="photo" id="photo-box" for="p-photo">Toucher pour ajouter une photo</label>
+    <input id="p-photo" type="file" accept="image/*" hidden>
+    <div class="field"><label for="p-nom">Prénom et nom</label><input id="p-nom" autocomplete="name"></div>
+    <div class="field"><label for="p-fonc">Fonction au club</label><select id="p-fonc"></select></div>
+    <div class="field"><label for="p-tel">Téléphone</label><input id="p-tel" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="p-mail">E-mail</label><input id="p-mail" type="email" autocomplete="email"></div>
+    <div class="field"><label for="p-com">Quelques mots sur vous (facultatif)</label><textarea id="p-com" placeholder="Profession, centres d'intérêt…"></textarea></div>
+    <div class="err" id="p-err" role="alert"></div>
+    <button class="btn" type="submit">Enregistrer</button>
+  </form>
 </section>
 
-<!-- 3. MENU -->
+<!-- ===================== MENU ===================== -->
 <section class="screen" id="s-menu">
-  <div class="bar"><h2>SUZY</h2><button class="back" id="logout" aria-label="Se déconnecter" style="font-size:15px;width:auto;padding:0 14px;border-radius:22px">Quitter</button></div>
-  <div class="body">
-    <div class="hello" id="hello"></div>
+  <div class="top" style="padding:22px 20px"><div class="hello" id="hello"></div></div>
+  <div class="wrap">
     <div class="tiles">
-      <button class="tile t1" data-go="trombi"><span class="n">1</span><span><b>Trombinoscope</b><span>Les visages de l'harmonie, pupitre par pupitre</span></span></button>
-      <button class="tile t2" data-go="agenda"><span class="n">2</span><span><b>Agenda</b><span>Répétitions et concerts</span></span></button>
-      <button class="tile t3" data-soon="1"><span class="n">3</span><span><b>Bientôt</b><span>Troisième rubrique à choisir</span></span></button>
+      <button class="tile" data-go="trombi"><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c3 .2 5.5 2.3 5.5 5.3"/></svg></span>Trombinoscope</button>
+      <button class="tile" data-go="assid"><span class="ic o"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 12l2.5 2.5L16 9"/></svg></span>Assiduité</button>
+      <button class="tile" data-go="cal"><span class="ic o"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Calendrier</button>
+      <button class="tile" data-go="contact"><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Club contact</button>
     </div>
-    <button class="btn alt" data-go="fiche">Modifier ma fiche</button>
+    <div class="next" id="next"></div>
+    <div style="display:flex;justify-content:center;gap:8px"><button class="linkbtn" data-go="fiche">Modifier ma fiche</button><button class="linkbtn" id="logout">Se déconnecter</button></div>
   </div>
+  <div class="suzy">SUZY</div>
 </section>
 
-<!-- 4. TROMBINOSCOPE -->
+<!-- ===================== TROMBINOSCOPE ===================== -->
 <section class="screen" id="s-trombi">
-  <div class="bar"><button class="back" data-go="menu" aria-label="Retour">‹</button><h2>Trombinoscope</h2></div>
-  <div class="body">
-    <div class="chips" id="chips"></div>
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Trombinoscope</h1></div>
+  <div class="wrap">
+    <label for="q" hidden>Rechercher un membre</label>
+    <input id="q" type="search" placeholder="Rechercher un membre">
     <div class="grid" id="grid"></div>
-    <p class="note">À part votre fiche, les musiciens affichés sont des exemples.</p>
   </div>
+  <div class="suzy">SUZY</div>
 </section>
 
-<!-- 5. AGENDA -->
-<section class="screen" id="s-agenda">
-  <div class="bar"><button class="back" data-go="menu" aria-label="Retour">‹</button><h2>Agenda</h2></div>
-  <div class="body" id="agenda"></div>
+<!-- ===================== ASSIDUITÉ ===================== -->
+<section class="screen" id="s-assid">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Assiduité</h1></div>
+  <div class="wrap" id="assid"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== CALENDRIER ===================== -->
+<section class="screen" id="s-cal">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Calendrier</h1></div>
+  <div class="wrap">
+    <div class="month">
+      <button class="round" id="m-prev" aria-label="Mois précédent"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="m-name"></b>
+      <button class="round" id="m-next" aria-label="Mois suivant"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="chips" id="cal-chips"></div>
+    <div id="cal-list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== CLUB CONTACT ===================== -->
+<section class="screen" id="s-contact">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Club contact</h1></div>
+  <div class="wrap">
+    <div class="card" style="padding:16px;display:flex;gap:14px;align-items:center">
+      <span class="ic b"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <div><b style="font-size:14px;color:#0F2F63">Lieu des réunions</b><div class="soft" id="lieu"></div></div>
+    </div>
+    <div class="h">Le bureau</div>
+    <div class="card list" id="bureau"></div>
+    <div class="field" style="margin-top:6px"><label for="msg" style="font-size:15px;color:#0F2F63">Écrire au club</label><textarea id="msg" placeholder="Votre message…"></textarea></div>
+    <button class="btn" id="send">Envoyer</button>
+  </div>
+  <div class="suzy">SUZY</div>
 </section>
 
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* =====================================================================
+   RÉGLAGES DU CLUB — à compléter (seule partie à modifier)
+   ===================================================================== */
+const IDENTIFIANT = 'll';
+// Mot de passe donné par le président. Laissé vide : tout mot de passe est accepté.
+const MOT_DE_PASSE = '';
+
+const LIEU = 'Adresse et jour/heure des réunions à indiquer';
+const EMAIL_CLUB = '';            // ex. 'contact@rclenslouvre.fr' (bouton « Envoyer »)
+
+const FONCTIONS = ['Membre','Président','Président élu','Vice-président','Secrétaire','Trésorier','Protocole','Past-président'];
+
+// Le bureau (page Club contact)
+const BUREAU = [
+  // { nom:'Prénom Nom', fonction:'Président', tel:'06 00 00 00 00', email:'adresse@exemple.fr' },
+];
+
+// Les membres (trombinoscope). La fiche de la personne connectée s'ajoute toute seule.
+const MEMBRES = [
+  // { nom:'Prénom Nom', fonction:'Membre' },
+];
+
+// Calendrier. type : 'Réunion', 'Action' ou 'Soirée'. date au format AAAA-MM-JJ.
+// Les réunions passées apparaissent dans « Assiduité ».
+const CALENDRIER = [
+  // { date:'2027-01-12', heure:'19 h 30', lieu:'Lieu', titre:'Réunion statutaire', type:'Réunion' },
+];
+/* ===================================================================== */
+
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TYPES={'Réunion':'t-r','Action':'t-o','Soirée':'t-s'};
+const STAT=[['p','Présent','t-p'],['e','Excusé','t-e'],['a','Absent','t-a']];
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
-const INSTR=['Flûte','Hautbois','Basson','Clarinette','Clarinette basse','Saxophone alto','Saxophone ténor','Saxophone baryton','Trompette','Cornet','Cor','Trombone','Euphonium','Tuba','Contrebasse','Percussions','Batterie','Direction'];
-const PUP=[['Tous',null],['Bois',['Flûte','Hautbois','Basson','Clarinette','Clarinette basse']],['Saxophones',['Saxophone alto','Saxophone ténor','Saxophone baryton']],['Cuivres',['Trompette','Cornet','Cor','Trombone','Euphonium','Tuba']],['Percussions',['Percussions','Batterie']],['Autres',['Contrebasse','Direction']]];
-const SAMPLE=[
- {nom:'Claire Dumont',inst:'Flûte'},{nom:'Julien Lefebvre',inst:'Clarinette'},{nom:'Sophie Martin',inst:'Saxophone alto'},
- {nom:'Paul Delattre',inst:'Trompette'},{nom:'Inès Caron',inst:'Cor'},{nom:'Hugo Lemaire',inst:'Trombone'},
- {nom:'Léa Duhamel',inst:'Tuba'},{nom:'Thomas Leroy',inst:'Percussions'}];
-const AGENDA=[
- {sec:'Répétitions'},
- {rep:true,d:'—',m:'chaque sem.',t:'Répétition hebdomadaire',w:'Jour et horaire à indiquer par le directeur'},
- {sec:'Répétitions exceptionnelles'},
- {exc:true,d:'—',m:'à venir',t:'Aucune répétition exceptionnelle prévue',w:'Elles apparaîtront ici dès qu\'elles seront fixées'},
- {sec:'Concerts'},
- {d:'14',m:'nov.',t:'Concert de la Sainte-Cécile',w:'Église de Beuvry · 19 h',past:true},
- {d:'27',m:'mars',t:'Concert de printemps',w:'PACBO, Orchies · horaire à préciser'}
-];
-
-let state={user:store.get('suzy.user'),fiche:store.get('suzy.fiche'),pup:'Tous',cur:null,hist:[]};
-$('#p-inst').innerHTML='<option value="">Choisir…</option>'+INSTR.map(i=>`<option>${esc(i)}</option>`).join('');
+let state={user:store.get('rotary.user'),fiche:store.get('rotary.fiche'),pres:store.get('rotary.presences')||{},cur:null,hist:[],q:'',type:'Tout',month:null};
+$('#p-fonc').innerHTML=FONCTIONS.map(f=>`<option>${esc(f)}</option>`).join('');
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
 const initials=n=>esc(String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
 const avatar=f=>f&&f.photo?`<img src="${f.photo}" alt="">`:initials(f&&f.nom);
+const today=()=>{const d=new Date();return d.toISOString().slice(0,10)};
+const evs=()=>CALENDRIER.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)).sort((a,b)=>a.date.localeCompare(b.date));
+const dd=d=>{const [y,m,j]=d.split('-');return {j:String(+j),m:MOIS[+m-1],y}};
 
 function show(id,push=true){
   if(push&&state.cur&&state.cur!==id)state.hist.push(state.cur);
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
-  state.cur=id;
-  if(id==='menu'){state.hist=[];drawMenu()}
-  if(id==='trombi')drawTrombi();
-  if(id==='agenda')drawAgenda();
-  if(id==='fiche')fillFiche();
+  state.cur=id;window.scrollTo(0,0);
+  ({menu:()=>{state.hist=[];drawMenu()},trombi:drawTrombi,assid:drawAssid,cal:drawCal,contact:drawContact,fiche:fillFiche}[id]||(()=>{}))();
 }
 window.suzyBack=function(){
   if(state.cur==='login'||state.cur==='menu')return false;
   if(state.cur==='fiche'&&!state.fiche)return false;
   show(state.hist.pop()||'menu',false);return true;
 };
-
 function start(){show(!state.user?'login':!state.fiche?'fiche':'menu')}
 
+/* --- connexion --- */
 $('#f-login').addEventListener('submit',e=>{
   e.preventDefault();
-  const id=$('#l-id').value.trim(),pw=$('#l-pw').value;
-  if(!id||!pw){$('#l-err').textContent='Indiquez votre identifiant et votre mot de passe.';return}
-  state.user={id};store.set('suzy.user',state.user);$('#l-pw').value='';$('#l-err').textContent='';
-  start();
+  const id=$('#l-id').value.trim().toLowerCase(),pw=$('#l-pw').value;
+  if(!id||!pw){$('#l-err').textContent='Indiquez l\'identifiant et le mot de passe.';return}
+  if(id!==IDENTIFIANT.toLowerCase()||(MOT_DE_PASSE&&pw!==MOT_DE_PASSE)){$('#l-err').textContent='Identifiant ou mot de passe incorrect.';return}
+  state.user={id};store.set('rotary.user',state.user);$('#l-pw').value='';$('#l-err').textContent='';start();
 });
 
+/* --- fiche --- */
 let photo=null;
 function setPhoto(src){photo=src;const b=$('#photo-box');if(src){b.classList.add('has');b.innerHTML=`<img src="${src}" alt="Ma photo">`}else{b.classList.remove('has');b.textContent='Toucher pour ajouter une photo'}}
 $('#p-photo').addEventListener('change',e=>{
@@ -216,42 +275,83 @@ $('#p-photo').addEventListener('change',e=>{
 function fillFiche(){
   const f=state.fiche||{};
   $('#fiche-back').hidden=!state.fiche;
-  $('#fiche-intro').textContent=state.fiche?'Mettez votre fiche à jour quand vous voulez.':'Avant de commencer, présentez-vous aux autres musiciens.';
-  $('#p-nom').value=f.nom||'';$('#p-inst').value=f.inst||'';$('#p-adr').value=f.adr||'';$('#p-com').value=f.com||'';setPhoto(f.photo||null);$('#p-err').textContent='';
+  $('#fiche-intro').textContent=state.fiche?'Mettez votre fiche à jour quand vous voulez.':'Bienvenue ! Présentez-vous aux autres membres du club.';
+  $('#p-nom').value=f.nom||'';$('#p-fonc').value=f.fonction||'Membre';$('#p-tel').value=f.tel||'';$('#p-mail').value=f.email||'';$('#p-com').value=f.com||'';setPhoto(f.photo||null);$('#p-err').textContent='';
 }
 $('#fiche-back').addEventListener('click',()=>window.suzyBack());
 $('#f-fiche').addEventListener('submit',e=>{
   e.preventDefault();
-  const nom=$('#p-nom').value.trim(),inst=$('#p-inst').value,adr=$('#p-adr').value.trim();
+  const nom=$('#p-nom').value.trim();
   if(!photo){$('#p-err').textContent='Ajoutez votre photo pour le trombinoscope.';return}
-  if(!nom||!inst||!adr){$('#p-err').textContent='Le nom, l\'instrument et l\'adresse sont obligatoires.';return}
+  if(!nom){$('#p-err').textContent='Indiquez votre prénom et votre nom.';return}
   const first=!state.fiche;
-  state.fiche={nom,inst,adr,com:$('#p-com').value.trim(),photo};store.set('suzy.fiche',state.fiche);
-  toast(first?'Fiche enregistrée, bienvenue !':'Fiche mise à jour');show('menu');
+  state.fiche={nom,fonction:$('#p-fonc').value,tel:$('#p-tel').value.trim(),email:$('#p-mail').value.trim(),com:$('#p-com').value.trim(),photo};
+  store.set('rotary.fiche',state.fiche);toast(first?'Fiche enregistrée, bienvenue !':'Fiche mise à jour');show('menu');
 });
 
+/* --- menu --- */
 function drawMenu(){
   const f=state.fiche;
-  $('#hello').innerHTML=`<div class="av">${avatar(f)}</div><div><b style="font-size:18px">Bonjour ${esc((f.nom||'').split(' ')[0])} !</b><div class="soft">${esc(f.inst)}</div></div>`;
-}
-function drawTrombi(){
-  $('#chips').innerHTML=PUP.map(([n])=>`<button class="${n===state.pup?'on':''}" data-pup="${esc(n)}">${esc(n)}</button>`).join('');
-  const all=[{...state.fiche,me:true},...SAMPLE];
-  const set=(PUP.find(p=>p[0]===state.pup)||[])[1];
-  const list=all.filter(m=>!set||set.includes(m.inst));
-  $('#grid').innerHTML=list.map(m=>`<div class="mate ${m.me?'me':''}"><div class="av">${avatar(m)}</div><b>${esc(m.nom)}${m.me?' (moi)':''}</b><span>${esc(m.inst)}</span></div>`).join('')||'<p class="soft">Personne dans ce pupitre pour l\'instant.</p>';
-}
-function drawAgenda(){
-  $('#agenda').innerHTML=AGENDA.map(a=>a.sec?`<div class="sec">${esc(a.sec)}</div>`:
-   `<div class="ev ${a.rep?'rep':''} ${a.exc?'exc':''} ${a.past?'past':''}"><div class="d">${esc(a.d)}<small>${esc(a.m)}</small></div><div class="c"><b>${esc(a.t)}</b><div class="soft">${esc(a.w)}</div>${a.past?'<span class="tag">Passé</span>':''}</div></div>`).join('');
+  $('#hello').innerHTML=`<div class="av">${avatar(f)}</div><div><b style="font-size:20px">RC Lens Louvre</b><div style="color:#C9D6EE;font-size:13px">Bonjour ${esc((f.nom||'').split(' ')[0])} !</div></div>`;
+  const n=evs().find(e=>e.date>=today());
+  $('#next').innerHTML=`<small>PROCHAIN RENDEZ-VOUS</small>`+(n?`<b>${esc(dd(n.date).j+' '+dd(n.date).m)} · ${esc(n.titre)}</b><div style="color:#C9D6EE;font-size:13px;margin-top:2px">${esc([n.heure,n.lieu].filter(Boolean).join(' · '))}</div>`:`<b>Aucun rendez-vous inscrit pour l'instant</b>`);
 }
 
+/* --- trombinoscope --- */
+$('#q').addEventListener('input',e=>{state.q=e.target.value.toLowerCase();drawTrombi()});
+function drawTrombi(){
+  const all=[{...state.fiche,me:true},...MEMBRES.filter(m=>m.nom!==state.fiche.nom)];
+  const list=all.filter(m=>!state.q||(m.nom+' '+(m.fonction||'')).toLowerCase().includes(state.q));
+  $('#grid').innerHTML=list.map(m=>`<div class="card mate ${m.me?'me':''}"><div class="av">${avatar(m)}</div><b>${esc(m.nom)}${m.me?' (moi)':''}</b><span>${esc(m.fonction||'Membre')}</span></div>`).join('')||'<p class="soft">Aucun membre trouvé.</p>';
+}
+
+/* --- assiduité --- */
+function drawAssid(){
+  const reu=evs().filter(e=>e.type==='Réunion'&&e.date<=today()).reverse();
+  const c={p:0,e:0,a:0};reu.forEach(r=>{const s=state.pres[r.date];if(s)c[s]++});
+  const marked=c.p+c.e+c.a, pct=marked?Math.round(c.p*100/marked):0;
+  $('#assid').innerHTML=`
+   <div class="card" style="padding:20px;display:flex;align-items:center;gap:20px"><div class="ring">${marked?pct+' %':'–'}</div>
+   <div><b style="color:#0F2F63">Mon assiduité</b><div class="soft" style="margin-top:4px">${c.p} présence${c.p>1?'s':''} sur ${marked} réunion${marked>1?'s':''} renseignée${marked>1?'s':''}</div></div></div>
+   <div class="stats"><div><b style="color:#1E7A3C">${c.p}</b>Présent</div><div><b style="color:#9A5B00">${c.e}</b>Excusé</div><div><b style="color:#B3261E">${c.a}</b>Absent</div></div>
+   <div class="h">Réunions passées</div>
+   <p class="soft" style="margin:0">Touchez l'étiquette pour indiquer votre présence.</p>
+   <div class="card list">${reu.map(r=>{const s=STAT.find(x=>x[0]===state.pres[r.date]);return `<div class="row"><div class="c"><b>${esc(r.titre)}</b><span class="soft">${esc(dd(r.date).j+' '+dd(r.date).m+' '+dd(r.date).y)}</span></div><button class="tag ${s?s[2]:'t-n'}" data-pres="${esc(r.date)}">${s?s[1]:'À indiquer'}</button></div>`}).join('')||'<div class="empty soft">Les réunions passées du calendrier apparaîtront ici.</div>'}</div>`;
+}
+
+/* --- calendrier --- */
+function drawCal(){
+  if(!state.month){const t=today();state.month=t.slice(0,7)}
+  const [y,m]=state.month.split('-').map(Number);
+  $('#m-name').textContent=new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  $('#cal-chips').innerHTML=['Tout','Réunion','Action','Soirée'].map(t=>`<button class="${t===state.type?'on':''}" data-type="${t}">${t==='Tout'?'Tout':t+'s'}</button>`).join('');
+  const list=evs().filter(e=>e.date.startsWith(state.month)&&(state.type==='Tout'||e.type===state.type));
+  $('#cal-list').innerHTML=list.map(e=>`<div class="card ev ${e.date<today()?'past':''}"><div class="date"><b>${esc(dd(e.date).j)}</b>${esc(dd(e.date).m)}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(e.titre)}</b><div class="soft">${esc([e.heure,e.lieu].filter(Boolean).join(' · '))}</div></div><span class="tag ${TYPES[e.type]||'t-r'}" style="cursor:default">${esc(e.type||'')}</span></div>`).join('')||'<div class="card empty soft">Rien de prévu ce mois-ci.</div>';
+}
+function moveMonth(k){const [y,m]=state.month.split('-').map(Number);const d=new Date(y,m-1+k,1);state.month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');drawCal()}
+$('#m-prev').addEventListener('click',()=>moveMonth(-1));
+$('#m-next').addEventListener('click',()=>moveMonth(1));
+
+/* --- contact --- */
+function drawContact(){
+  $('#lieu').textContent=LIEU;
+  $('#bureau').innerHTML=BUREAU.map(p=>`<div class="row"><div class="av" style="width:44px;height:44px">${initials(p.nom)}</div><div class="c"><b>${esc(p.nom)}</b><span class="soft">${esc(p.fonction)}</span></div>${p.tel?`<a class="call tel" href="tel:${esc(p.tel.replace(/\s/g,''))}" aria-label="Appeler ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>`:''}${p.email?`<a class="call mail" href="mailto:${esc(p.email)}" aria-label="Écrire à ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>`:''}</div>`).join('')||'<div class="empty soft">Les coordonnées du bureau seront ajoutées prochainement.</div>';
+}
+$('#send').addEventListener('click',()=>{
+  const t=$('#msg').value.trim();
+  if(!t){toast('Écrivez d\'abord votre message.');return}
+  const to=EMAIL_CLUB||(BUREAU.find(p=>p.email)||{}).email;
+  if(!to){toast('L\'adresse du club n\'est pas encore renseignée.');return}
+  location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('Message de '+(state.fiche.nom||'un membre')+' (appli RC Lens Louvre)')+'&body='+encodeURIComponent(t);
+});
+
+/* --- clics --- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go)b.dataset.go==='menu'?window.suzyBack():show(b.dataset.go);
-  if(b.dataset.pup){state.pup=b.dataset.pup;drawTrombi()}
-  if(b.dataset.soon)toast('Cette rubrique arrive bientôt.');
-  if(b.id==='logout'){store.del('suzy.user');state.user=null;show('login')}
+  if(b.dataset.go)b.dataset.go==='menu'?(window.suzyBack()||show('menu')):show(b.dataset.go);
+  if(b.dataset.type){state.type=b.dataset.type;drawCal()}
+  if(b.dataset.pres){const d=b.dataset.pres,o=['p','e','a',undefined],i=o.indexOf(state.pres[d]);const n=o[(i+1)%o.length];if(n)state.pres[d]=n;else delete state.pres[d];store.set('rotary.presences',state.pres);drawAssid()}
+  if(b.id==='logout'){store.del('rotary.user');state.user=null;show('login')}
 });
 start();
 }

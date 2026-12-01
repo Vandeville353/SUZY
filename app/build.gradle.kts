@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "fr.harmoniebeuvry.suzy"
+    namespace = "fr.rclenslouvre.suzy"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "fr.harmoniebeuvry.suzy"
+        applicationId = "fr.rclenslouvre.suzy"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

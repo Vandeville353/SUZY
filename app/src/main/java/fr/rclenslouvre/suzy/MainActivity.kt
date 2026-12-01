@@ -1,4 +1,4 @@
-package fr.harmoniebeuvry.suzy
+package fr.rclenslouvre.suzy
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -20,10 +20,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 /**
- * SUZY – Logiciel pour harmonie.
+ * SUZY – version Rotary Club Lens Louvre.
  *
  * L'appli a SES PROPRES écrans (elle n'affiche pas le site) :
- * connexion, fiche du musicien, puis menu Trombinoscope / Agenda / 3e rubrique.
+ * connexion, fiche du membre, puis menu Trombinoscope / Assiduité / Calendrier / Club contact.
  * Ces écrans sont dans app/src/main/assets/suzy/index.html.
  */
 class MainActivity : AppCompatActivity() {
@@ -49,7 +49,7 @@ class MainActivity : AppCompatActivity() {
         val demarrage = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        // Logo SUZY sur fond noir pendant 2 secondes au démarrage.
+        // Roue Rotary sur fond bleu pendant 2 secondes au démarrage.
         val finLogo = SystemClock.uptimeMillis() + DUREE_LOGO_MS
         demarrage.setKeepOnScreenCondition { SystemClock.uptimeMillis() < finLogo }
 
@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<ProgressBar>(R.id.chargement).visibility = View.GONE
         findViewById<View>(R.id.hors_ligne).visibility = View.GONE
 
-        web.setBackgroundColor(0xFF0B0B0F.toInt())
+        web.setBackgroundColor(0xFF0F2F63.toInt())
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Choix de la photo du musicien (galerie ou appareil photo).
+        // Choix de la photo du membre (galerie ou appareil photo).
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 view: WebView,
