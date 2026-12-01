@@ -42,3 +42,17 @@ Elle affiche le site **harmoniebeuvry.blog** en plein écran, comme une vraie ap
 - `PAGES_LIBRES` : pages visibles sans être connecté.
 
 Pour chaque nouvelle version publiée, augmenter `versionCode` (1, 2, 3…) et `versionName` dans `app/build.gradle.kts`.
+
+## Version iPhone (PWA)
+
+Le dossier **`docs/`** contient SUZY en version web installable pour iPhone (mêmes écrans que l'appli Android).
+
+**Mise en ligne (une seule fois)** : sur GitHub, *Settings > Pages* → *Source : Deploy from a branch* →
+choisir la branche **`version-iphone`** (ou `main` une fois fusionnée) et le dossier **`/docs`** → *Save*.
+Adresse obtenue : <https://vandeville353.github.io/SUZY/>
+
+**Installation sur l'iPhone** : ouvrir l'adresse dans **Safari** → bouton *Partager* → **« Sur l'écran d'accueil »**.
+SUZY apparaît alors avec son icône et s'ouvre en plein écran, comme une appli.
+
+**Mise à jour** : quand `app/src/main/assets/suzy/index.html` change, reporter les changements dans `docs/index.html`
+et augmenter `VERSION` dans `docs/sw.js` (par exemple `suzy-v2`).
