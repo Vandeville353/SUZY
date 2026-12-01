@@ -4,6 +4,11 @@ Appli Android des membres du Rotary Club Lens Louvre (moteur SUZY).
 Nom sous l'icône : « RC Lens Louvre ». Identifiant Android : `fr.rclenslouvre.suzy`
 (différent de l'appli de l'harmonie : les deux peuvent être installées sur le même téléphone).
 
+## Deux applis
+- **RC Lens Louvre** (`fr.rclenslouvre.suzy`) : version standard.
+- **RC Lens Plus** (`fr.rclenslouvre.suzy.plus`) : en plus, les rubriques Rotary Lens Louvre (président, devise, comité), Rotary district et Rotary monde, réglables dans Paramètres.
+Même code pour les deux (variantes Gradle `standard` et `plus`, différence dans `edition.js`).
+
 ## Fonctionnement
 1. Démarrage : roue Rotary et « RC Lens Louvre » sur fond bleu (2 secondes).
 2. Connexion : identifiant `ll`, mot de passe donné par le président du club.

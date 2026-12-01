@@ -11,8 +11,8 @@ android {
         applicationId = "fr.rclenslouvre.suzy"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
     }
 
     // Clé fixe : chaque nouvel APK s'installe par-dessus l'ancien sans désinstaller
@@ -22,6 +22,19 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+    }
+
+    // Deux applis : « standard » et « plus » (avec Rotary Lens Louvre, district et monde)
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") {
+            dimension = "edition"
+        }
+        create("plus") {
+            dimension = "edition"
+            applicationIdSuffix = ".plus"
+            versionNameSuffix = "-plus"
         }
     }
 

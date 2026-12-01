@@ -21,19 +21,20 @@ jobs:
       - name: Fabriquer l'APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk RC-Lens-Louvre.apk
+          ./gradlew assembleStandardDebug assemblePlusDebug
+          cp app/build/outputs/apk/standard/debug/app-standard-debug.apk RC-Lens-Louvre.apk
+          cp app/build/outputs/apk/plus/debug/app-plus-debug.apk RC-Lens-Louvre-Plus.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SUZY-Rotary-apk
-          path: RC-Lens-Louvre.apk
+          path: RC-Lens-Louvre*.apk
       # L'APK seul (sans zip), téléchargeable directement depuis la page « Releases »
       - name: Publier l'APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete rotary-apk --yes --cleanup-tag || true
-          gh release create rotary-apk RC-Lens-Louvre.apk \
+          gh release create rotary-apk RC-Lens-Louvre.apk RC-Lens-Louvre-Plus.apk \
             --target "${{ github.sha }}" \
-            --title "Appli RC Lens Louvre (dernière version)" \
-            --notes "Toucher RC-Lens-Louvre.apk pour le télécharger, puis l'ouvrir sur le téléphone Android."
+            --title "Applis RC Lens Louvre et RC Lens Plus (dernières versions)" \
+            --notes "RC-Lens-Louvre.apk : version standard. RC-Lens-Louvre-Plus.apk : version Plus (avec Rotary Lens Louvre, Rotary district et Rotary monde)."
