@@ -1,0 +1,16 @@
+{
+ "name": "RC Lens Louvre",
+ "short_name": "RC Lens Louvre",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0F2F63",
+ "theme_color": "#0F2F63",
+ "lang": "fr",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  }
+ ]
+}

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RC Lens Plus</title>
+<meta name="theme-color" content="#0F2F63">
+<meta name="apple-mobile-web-app-title" content="RC Lens Plus">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#F3F5F9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#141A24;-webkit-tap-highlight-color:transparent}
+.screen{display:none;min-height:100%;flex-direction:column}
+.screen.on{display:flex}
+.top{background:#0F2F63;color:#fff;padding:calc(20px + env(safe-area-inset-top)) 12px 18px;display:flex;align-items:center;gap:8px}
+.top h1{margin:0;font-size:20px}
+.back{width:44px;height:44px;border:0;border-radius:22px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.back svg{stroke:#fff}
+.wrap{padding:20px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(15,47,99,.1)}
+.soft{color:#5B6678;font-size:13px}
+label{font-size:13px;font-weight:600;color:#3D4A5C}
+input,textarea,select{width:100%;height:48px;border:1px solid #C5CCD8;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit;background:#fff;color:#141A24}
+textarea{height:96px;padding:12px 14px;resize:none}
+input:focus,textarea:focus,select:focus{outline:2px solid #F7A81B;outline-offset:1px}
+.field{display:flex;flex-direction:column;gap:6px}
+.btn{height:52px;border:0;border-radius:14px;background:#F7A81B;color:#0F2F63;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;border:1px solid #C5CCD8;color:#17458F}
+.err{color:#B3261E;font-size:13px;min-height:18px}
+.suzy{text-align:center;font-size:10px;color:#8A94A6;letter-spacing:2px;padding:20px 0 calc(24px + env(safe-area-inset-bottom));margin-top:auto}
+/* connexion */
+#s-login{background:#0F2F63}
+.hero{padding:calc(56px + env(safe-area-inset-top)) 32px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
+.hero img{width:132px;height:auto}
+.hero b{font-size:28px}
+.sheet{flex:1;background:#fff;border-radius:28px 28px 0 0;padding:30px 26px 0;display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-size:20px;color:#0F2F63}
+/* fiche */
+.photo{width:120px;height:120px;border-radius:60px;border:3px dashed #F7A81B;background:#E6ECF7;margin:0 auto;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#17458F;padding:12px;overflow:hidden;cursor:pointer}
+.photo.has{border-style:solid;padding:0}
+.photo img{width:100%;height:100%;object-fit:cover}
+/* menu */
+.hello{display:flex;align-items:center;gap:14px}
+.av{width:56px;height:56px;border-radius:28px;background:#E6ECF7;border:2px solid #F7A81B;display:flex;align-items:center;justify-content:center;font-weight:700;color:#17458F;overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{height:150px;border:0;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(15,47,99,.1);padding:20px 16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-family:inherit;font-size:16px;font-weight:700;color:#0F2F63;cursor:pointer;text-align:left}
+.ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ic.b{background:#E6ECF7}.ic.b svg{stroke:#17458F}
+.ic.o{background:#FDF1DC}.ic.o svg{stroke:#9A5B00}
+svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.next{background:#0F2F63;border-radius:18px;padding:18px 20px;color:#fff}
+.next small{display:block;color:#F7A81B;font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.linkbtn{background:none;border:0;color:#17458F;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:10px}
+/* trombi */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mate{padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.mate .av{width:76px;height:76px;border-radius:38px;border-width:3px;font-size:22px}
+.mate b{font-size:14px;color:#0F2F63}.mate span{font-size:12px;color:#5B6678}
+.mate.me{outline:2px solid #F7A81B}
+/* listes */
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF1F6}
+.row:last-child{border-bottom:0}
+.row .c{flex:1;min-width:0}
+.row b{font-size:14px;display:block}
+.tag{font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;border:0;font-family:inherit;cursor:pointer}
+.t-p{background:#E3F3E8;color:#1E7A3C}.t-e{background:#FDF1DC;color:#9A5B00}.t-a{background:#FBE4E2;color:#B3261E}.t-n{background:#EEF1F6;color:#5B6678}
+.t-r{background:#E6ECF7;color:#17458F}.t-o{background:#FDF1DC;color:#9A5B00}.t-s{background:#EFE7F7;color:#5B2E8C}
+.ring{width:104px;height:104px;border-radius:52px;border:10px solid #F7A81B;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#0F2F63;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;font-size:12px;color:#5B6678}
+.stats b{display:block;font-size:20px}
+.h{font-size:15px;font-weight:700;color:#0F2F63;margin:6px 0 -4px}
+/* calendrier */
+.month{display:flex;align-items:center;justify-content:space-between}
+.month b{font-size:18px;color:#0F2F63;text-transform:capitalize}
+.round{width:44px;height:44px;border-radius:22px;border:1px solid #C5CCD8;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.round svg{stroke:#17458F}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:16px;background:#fff;color:#17458F;border:1px solid #C5CCD8;cursor:pointer}
+.chips button.on{background:#0F2F63;color:#fff;border-color:#0F2F63}
+.ev{padding:14px;display:flex;gap:14px;align-items:center}
+.date{width:54px;height:58px;border-radius:12px;background:#0F2F63;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;color:#fff;font-size:12px;font-weight:600}
+.date b{color:#F7A81B;font-size:18px}
+.ev.past{opacity:.55}
+/* contact */
+.call{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.call.tel{background:#0F2F63}.call.tel svg{stroke:#fff}
+.call.mail{background:#F7A81B}.call.mail svg{stroke:#0F2F63}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#0F2F63;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:transform .25s;max-width:88%;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.empty{padding:18px;text-align:center}
+.tile.wide{grid-column:1/-1;height:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.big{padding:20px;display:flex;flex-direction:column;gap:6px}
+.big small{color:#9A5B00;font-size:12px;font-weight:700;letter-spacing:1px}
+.big b{font-size:20px;color:#0F2F63}
+.ed{padding:14px;display:flex;flex-direction:column;gap:8px}
+.ed .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ed input,.ed select{height:44px;font-size:15px}
+.del{align-self:flex-end;background:none;border:0;color:#B3261E;font:inherit;font-size:13px;font-weight:600;padding:8px;cursor:pointer}
+.add{height:44px;border:1px dashed #17458F;border-radius:12px;background:#fff;color:#17458F;font:inherit;font-weight:700;cursor:pointer}
+.choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choice button{height:48px;border-radius:12px;border:1px solid #C5CCD8;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#17458F;cursor:pointer}
+.choice button.on.p{background:#1E7A3C;border-color:#1E7A3C;color:#fff}.choice button.on.e{background:#9A5B00;border-color:#9A5B00;color:#fff}.choice button.on.a{background:#B3261E;border-color:#B3261E;color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+.who span{font-size:13px;padding:6px 10px;border-radius:10px}
+.next .btn{margin-top:12px;height:44px;font-size:15px}
+.ev{cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ===================== CONNEXION ===================== -->
+<section class="screen" id="s-login">
+  <div class="hero">
+    <img src="logo.png" alt="Rotary International">
+    <b>RC Lens Louvre</b>
+    <span style="color:#C9D6EE;font-size:14px">Espace des membres</span>
+  </div>
+  <form class="sheet" id="f-login" novalidate>
+    <h2>Connexion</h2>
+    <div class="field"><label for="l-id">Identifiant</label><input id="l-id" autocomplete="username" autocapitalize="none" value="ll"></div>
+    <div class="field"><label for="l-pw">Mot de passe</label><input id="l-pw" type="password" autocomplete="current-password"><span class="soft" style="font-size:12px">À demander au président du club</span></div>
+    <div class="err" id="l-err" role="alert"></div>
+    <button class="btn" type="submit">Se connecter</button>
+    <div class="suzy">SUZY</div>
+  </form>
+</section>
+
+<!-- ===================== FICHE DU MEMBRE ===================== -->
+<section class="screen" id="s-fiche">
+  <div class="top"><button class="back" id="fiche-back" aria-label="Retour" hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Ma fiche</h1></div>
+  <form class="wrap" id="f-fiche" novalidate>
+    <p class="soft" id="fiche-intro" style="margin:0"></p>
+    <label class="photo" id="photo-box" for="p-photo">Toucher pour ajouter une photo</label>
+    <input id="p-photo" type="file" accept="image/*" hidden>
+    <div class="field"><label for="p-nom">Prénom et nom</label><input id="p-nom" autocomplete="name"></div>
+    <div class="field"><label for="p-fonc">Fonction au club</label><select id="p-fonc"></select></div>
+    <div class="field"><label for="p-tel">Téléphone</label><input id="p-tel" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="p-mail">E-mail</label><input id="p-mail" type="email" autocomplete="email"></div>
+    <div class="field"><label for="p-com">Quelques mots sur vous (facultatif)</label><textarea id="p-com" placeholder="Profession, centres d'intérêt…"></textarea></div>
+    <div class="err" id="p-err" role="alert"></div>
+    <button class="btn" type="submit">Enregistrer</button>
+  </form>
+</section>
+
+<!-- ===================== MENU ===================== -->
+<section class="screen" id="s-menu">
+  <div class="top" style="padding:calc(22px + env(safe-area-inset-top)) 20px 22px"><div class="hello" id="hello"></div></div>
+  <div class="wrap">
+    <div class="next" id="next"></div>
+    <div class="tiles">
+      <button class="tile wide" data-go="leclub" data-plus><img src="logo.png" alt="" style="width:44px;height:44px"><span>Rotary Lens Louvre<span class="soft" style="display:block;font-weight:500;margin-top:2px">Président, devise et comité</span></span></button>
+      <button class="tile" data-go="trombi"><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c3 .2 5.5 2.3 5.5 5.3"/></svg></span>Trombinoscope</button>
+      <button class="tile" data-go="assid"><span class="ic o"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 12l2.5 2.5L16 9"/></svg></span>Assiduité</button>
+      <button class="tile" data-go="cal"><span class="ic o"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Calendrier</button>
+      <button class="tile" data-go="contact"><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Club contact</button>
+      <button class="tile" data-go="monde" data-plus><span class="ic o"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>Rotary monde</button>
+      <button class="tile" data-go="district" data-plus><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>Rotary district</button>
+    </div>
+    <div style="display:flex;justify-content:center;gap:8px"><button class="linkbtn" data-go="fiche">Ma fiche</button><button class="linkbtn" data-go="param">Paramètres</button><button class="linkbtn" id="logout">Se déconnecter</button></div>
+  </div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== TROMBINOSCOPE ===================== -->
+<section class="screen" id="s-trombi">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Trombinoscope</h1></div>
+  <div class="wrap">
+    <label for="q" hidden>Rechercher un membre</label>
+    <input id="q" type="search" placeholder="Rechercher un membre">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== ASSIDUITÉ ===================== -->
+<section class="screen" id="s-assid">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Assiduité</h1></div>
+  <div class="wrap" id="assid"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== CALENDRIER ===================== -->
+<section class="screen" id="s-cal">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Calendrier</h1></div>
+  <div class="wrap">
+    <div class="month">
+      <button class="round" id="m-prev" aria-label="Mois précédent"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="m-name"></b>
+      <button class="round" id="m-next" aria-label="Mois suivant"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="chips" id="cal-chips"></div>
+    <div id="cal-list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== RÉUNION : QUI VIENT ? ===================== -->
+<section class="screen" id="s-reu">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Qui vient ?</h1></div>
+  <div class="wrap" id="reu"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== PARAMÈTRES (rotarien désigné) ===================== -->
+<section class="screen" id="s-param">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Paramètres du club</h1></div>
+  <div class="wrap" id="param"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== ROTARY MONDE ===================== -->
+<section class="screen" id="s-monde">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Rotary monde</h1></div>
+  <div class="wrap" id="monde"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== ROTARY DISTRICT ===================== -->
+<section class="screen" id="s-district">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Rotary district</h1></div>
+  <div class="wrap" id="district"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== ROTARY LENS LOUVRE ===================== -->
+<section class="screen" id="s-leclub">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Rotary Lens Louvre</h1></div>
+  <div class="wrap" id="leclub"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== CLUB CONTACT ===================== -->
+<section class="screen" id="s-contact">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour au menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Club contact</h1></div>
+  <div class="wrap">
+    <div class="card" style="padding:16px;display:flex;gap:14px;align-items:center">
+      <span class="ic b"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <div><b style="font-size:14px;color:#0F2F63">Lieu des réunions</b><div class="soft" id="lieu"></div></div>
+    </div>
+    <div class="h">Le bureau</div>
+    <div class="card list" id="bureau"></div>
+    <div class="field" style="margin-top:6px"><label for="msg" style="font-size:15px;color:#0F2F63">Écrire au club</label><textarea id="msg" placeholder="Votre message…"></textarea></div>
+    <button class="btn" id="send">Envoyer</button>
+  </div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="edition.js"></script>
+<script>
+/* =====================================================================
+   RÉGLAGES DU CLUB — à compléter (seule partie à modifier)
+   ===================================================================== */
+const IDENTIFIANT = 'll';
+// Mot de passe donné par le président. Laissé vide : tout mot de passe est accepté.
+const MOT_DE_PASSE = '';
+
+const FONCTIONS = ['Membre','Président','Président élu','Vice-président','Secrétaire','Trésorier','Protocole','Past-président'];
+
+// Les informations du club (lieu, bureau, membres, calendrier) sont dans le fichier
+// club.json de la branche « rotary » sur GitHub : il suffit de le modifier sur GitHub,
+// sans refaire l'APK. L'appli le relit à chaque ouverture (garde la dernière copie hors ligne).
+// Clé partagée avec le script Google Sheets des présences (même valeur des deux côtés).
+const CLE_PRESENCES = 'zJlvahtqIFTwW5gb';
+const URL_CLUB = 'https://raw.githubusercontent.com/Vandeville353/SUZY/rotary/club.json';
+/* ===================================================================== */
+
+{
+const PLUS=!!window.SUZY_PLUS;   // édition « Plus » (fichier edition.js)
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TYPES={'Réunion':'t-r','Action':'t-o','Soirée':'t-s'};
+const STAT=[['p','Présent','t-p'],['e','Excusé','t-e'],['a','Absent','t-a']];
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+
+let CLUB={club:{},comite:[],district:{},monde:{},lieu:'',email:'',bureau:[],membres:[],calendrier:[]};
+const setClub=c=>{if(c&&typeof c==='object')CLUB={...CLUB,...c}};
+setClub(store.get('rotary.club'));
+const REPS={p:'Présent',e:'Excusé',a:'Absent'};
+const REP_CODE={'Présent':'p','Excusé':'e','Absent':'a'};
+let ROWS=store.get('rotary.rows')||[];   // réponses de tous les membres [{date,nom,rep}]
+const online=()=>!!CLUB.presences_url;
+const repOf=(date,nom)=>{const r=ROWS.find(x=>x.date===date&&x.nom===nom);return r?REP_CODE[r.rep]:undefined};
+function callSheet(params){
+  const u=CLUB.presences_url+'?'+new URLSearchParams({cle:CLE_PRESENCES,...params,t:Date.now()});
+  return fetch(u,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err||'refus');ROWS=j.rows||[];store.set('rotary.rows',ROWS);return j});
+}
+function syncClub(){
+  if(!online())return;
+  callSheet({action:'club'}).then(j=>{if(j.club){setClub({...j.club,presences_url:CLUB.presences_url});store.set('rotary.club',CLUB);if(state.cur&&!['login','fiche','param'].includes(state.cur))show(state.cur,false)}}).catch(()=>{});
+}
+function syncPres(){
+  if(!online())return;
+  callSheet({action:'list'}).then(()=>{if(['menu','reu','assid'].includes(state.cur))show(state.cur,false)}).catch(()=>{});
+}
+function setRep(date,code){
+  const nom=state.fiche&&state.fiche.nom;if(!nom)return;
+  if(!online()){if(code)state.pres[date]=code;else delete state.pres[date];store.set('rotary.presences',state.pres);show(state.cur,false);return}
+  ROWS=ROWS.filter(x=>!(x.date===date&&x.nom===nom));if(code)ROWS.push({date,nom,rep:REPS[code]});show(state.cur,false);
+  callSheet({action:'set',date,nom,rep:code?REPS[code]:''}).then(()=>{toast('Réponse enregistrée');show(state.cur,false)}).catch(()=>toast('Pas de connexion : réponse non envoyée. Réessayez.'));
+}
+const myRep=date=>online()?repOf(date,state.fiche.nom):state.pres[date];
+let state={user:store.get('rotary.user'),fiche:store.get('rotary.fiche'),pres:store.get('rotary.presences')||{},cur:null,hist:[],q:'',type:'Tout',month:null};
+if(!PLUS)document.querySelectorAll('[data-plus]').forEach(e=>e.remove());
+$('#p-fonc').innerHTML=FONCTIONS.map(f=>`<option>${esc(f)}</option>`).join('');
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)};
+const initials=n=>esc(String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
+const avatar=f=>f&&f.photo?`<img src="${f.photo}" alt="">`:initials(f&&f.nom);
+const today=()=>{const d=new Date();return d.toISOString().slice(0,10)};
+const evs=()=>CLUB.calendrier.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)).sort((a,b)=>a.date.localeCompare(b.date));
+const dd=d=>{const [y,m,j]=d.split('-');return {j:String(+j),m:MOIS[+m-1],y}};
+
+function show(id,push=true){
+  if(push&&state.cur&&state.cur!==id)state.hist.push(state.cur);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  state.cur=id;window.scrollTo(0,0);
+  ({menu:()=>{state.hist=[];drawMenu()},trombi:drawTrombi,assid:drawAssid,cal:drawCal,contact:drawContact,reu:drawReu,leclub:drawLeClub,district:drawDistrict,monde:drawMonde,param:drawParam,fiche:fillFiche}[id]||(()=>{}))();
+}
+window.suzyBack=function(){
+  if(state.cur==='login'||state.cur==='menu')return false;
+  if(state.cur==='fiche'&&!state.fiche)return false;
+  show(state.hist.pop()||'menu',false);return true;
+};
+function start(){show(!state.user?'login':!state.fiche?'fiche':'menu')}
+
+/* --- connexion --- */
+$('#f-login').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('#l-id').value.trim().toLowerCase(),pw=$('#l-pw').value;
+  if(!id||!pw){$('#l-err').textContent='Indiquez l\'identifiant et le mot de passe.';return}
+  if(id!==IDENTIFIANT.toLowerCase()||(MOT_DE_PASSE&&pw!==MOT_DE_PASSE)){$('#l-err').textContent='Identifiant ou mot de passe incorrect.';return}
+  state.user={id};store.set('rotary.user',state.user);$('#l-pw').value='';$('#l-err').textContent='';start();
+});
+
+/* --- fiche --- */
+let photo=null;
+function setPhoto(src){photo=src;const b=$('#photo-box');if(src){b.classList.add('has');b.innerHTML=`<img src="${src}" alt="Ma photo">`}else{b.classList.remove('has');b.textContent='Toucher pour ajouter une photo'}}
+$('#p-photo').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const img=new Image(),r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const c=document.createElement('canvas'),s=360,k=Math.min(img.width,img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s);setPhoto(c.toDataURL('image/jpeg',.82))};img.src=r.result};
+  r.readAsDataURL(f);
+});
+function fillFiche(){
+  const f=state.fiche||{};
+  $('#fiche-back').hidden=!state.fiche;
+  $('#fiche-intro').textContent=state.fiche?'Mettez votre fiche à jour quand vous voulez.':'Bienvenue ! Présentez-vous aux autres membres du club.';
+  $('#p-nom').value=f.nom||'';$('#p-fonc').value=f.fonction||'Membre';$('#p-tel').value=f.tel||'';$('#p-mail').value=f.email||'';$('#p-com').value=f.com||'';setPhoto(f.photo||null);$('#p-err').textContent='';
+}
+$('#fiche-back').addEventListener('click',()=>window.suzyBack());
+$('#f-fiche').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nom=$('#p-nom').value.trim();
+  if(!photo){$('#p-err').textContent='Ajoutez votre photo pour le trombinoscope.';return}
+  if(!nom){$('#p-err').textContent='Indiquez votre prénom et votre nom.';return}
+  const first=!state.fiche;
+  state.fiche={nom,fonction:$('#p-fonc').value,tel:$('#p-tel').value.trim(),email:$('#p-mail').value.trim(),com:$('#p-com').value.trim(),photo};
+  store.set('rotary.fiche',state.fiche);toast(first?'Fiche enregistrée, bienvenue !':'Fiche mise à jour');show('menu');
+});
+
+/* --- menu --- */
+function drawMenu(){
+  const f=state.fiche;
+  $('#hello').innerHTML=`<div class="av">${avatar(f)}</div><div><b style="font-size:20px">RC Lens Louvre</b><div style="color:#C9D6EE;font-size:13px">Bonjour ${esc((f.nom||'').split(' ')[0])} !</div></div>`;
+  const n=evs().find(e=>e.date>=today()&&(e.type||'Réunion')==='Réunion');
+  const nb=n&&online()?ROWS.filter(x=>x.date===n.date&&x.rep==='Présent').length:null;
+  const mine=n?myRep(n.date):null;
+  $('#next').innerHTML=`<small>DATE DE LA PROCHAINE RÉUNION</small>`+(n?`<b>${esc(dd(n.date).j+' '+dd(n.date).m)} · ${esc(n.titre)}</b><div style="color:#C9D6EE;font-size:13px;margin-top:2px">${esc([n.heure,n.lieu].filter(Boolean).join(' · '))}</div>`+
+   (nb!==null?`<div style="margin-top:8px;font-size:14px">${nb} présent${nb>1?'s':''} annoncé${nb>1?'s':''}${mine?' · moi : '+REPS[mine].toLowerCase():''}</div>`:'')+
+   `<button class="btn" data-reu="${esc(n.date)}">${mine?'Voir qui vient':'Je réponds · voir qui vient'}</button>`:`<b>Aucune réunion inscrite pour l'instant</b>`);
+}
+
+/* --- trombinoscope --- */
+$('#q').addEventListener('input',e=>{state.q=e.target.value.toLowerCase();drawTrombi()});
+function drawTrombi(){
+  const all=[{...state.fiche,me:true},...CLUB.membres.filter(m=>m.nom!==state.fiche.nom)];
+  const list=all.filter(m=>!state.q||(m.nom+' '+(m.fonction||'')).toLowerCase().includes(state.q));
+  $('#grid').innerHTML=list.map(m=>`<div class="card mate ${m.me?'me':''}"><div class="av">${avatar(m)}</div><b>${esc(m.nom)}${m.me?' (moi)':''}</b><span>${esc(m.fonction||'Membre')}</span></div>`).join('')||'<p class="soft">Aucun membre trouvé.</p>';
+}
+
+/* --- assiduité --- */
+function drawAssid(){
+  const reu=evs().filter(e=>e.type==='Réunion'&&e.date<=today()).reverse();
+  const c={p:0,e:0,a:0};reu.forEach(r=>{const s=myRep(r.date);if(s)c[s]++});
+  const marked=c.p+c.e+c.a, pct=marked?Math.round(c.p*100/marked):0;
+  $('#assid').innerHTML=`
+   <div class="card" style="padding:20px;display:flex;align-items:center;gap:20px"><div class="ring">${marked?pct+' %':'–'}</div>
+   <div><b style="color:#0F2F63">Mon assiduité</b><div class="soft" style="margin-top:4px">${c.p} présence${c.p>1?'s':''} sur ${marked} réunion${marked>1?'s':''} renseignée${marked>1?'s':''}</div></div></div>
+   <div class="stats"><div><b style="color:#1E7A3C">${c.p}</b>Présent</div><div><b style="color:#9A5B00">${c.e}</b>Excusé</div><div><b style="color:#B3261E">${c.a}</b>Absent</div></div>
+   <div class="h">Réunions passées</div>
+   <p class="soft" style="margin:0">Touchez l'étiquette pour indiquer votre présence.</p>
+   <div class="card list">${reu.map(r=>{const s=STAT.find(x=>x[0]===myRep(r.date));return `<div class="row"><div class="c"><b>${esc(r.titre)}</b><span class="soft">${esc(dd(r.date).j+' '+dd(r.date).m+' '+dd(r.date).y)}</span></div><button class="tag ${s?s[2]:'t-n'}" data-pres="${esc(r.date)}">${s?s[1]:'À indiquer'}</button></div>`}).join('')||'<div class="empty soft">Les réunions passées du calendrier apparaîtront ici.</div>'}</div>`;
+}
+
+/* --- calendrier --- */
+function drawCal(){
+  if(!state.month){const t=today();state.month=t.slice(0,7)}
+  const [y,m]=state.month.split('-').map(Number);
+  $('#m-name').textContent=new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  $('#cal-chips').innerHTML=['Tout','Réunion','Action','Soirée'].map(t=>`<button class="${t===state.type?'on':''}" data-type="${t}">${t==='Tout'?'Tout':t+'s'}</button>`).join('');
+  const list=evs().filter(e=>e.date.startsWith(state.month)&&(state.type==='Tout'||e.type===state.type));
+  $('#cal-list').innerHTML=list.map(e=>`<div class="card ev ${e.date<today()?'past':''}" role="button" tabindex="0" data-reu="${esc(e.date)}"><div class="date"><b>${esc(dd(e.date).j)}</b>${esc(dd(e.date).m)}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(e.titre)}</b><div class="soft">${esc([e.heure,e.lieu].filter(Boolean).join(' · '))}</div></div><span class="tag ${TYPES[e.type]||'t-r'}" style="cursor:default">${esc(e.type||'')}</span></div>`).join('')||'<div class="card empty soft">Rien de prévu ce mois-ci.</div>';
+}
+function drawReu(){
+  const e=evs().find(x=>x.date===state.reuDate);if(!e){$('#reu').innerHTML='<div class="card empty soft">Rendez-vous introuvable.</div>';return}
+  const mine=myRep(e.date), past=e.date<today();
+  const by=k=>online()?ROWS.filter(x=>x.date===e.date&&x.rep===REPS[k]).map(x=>x.nom):(mine===k?[state.fiche.nom]:[]);
+  const grp=(k,cls,label)=>{const l=by(k);return `<div class="h">${label} (${l.length})</div><div class="card who">${l.map(n=>`<span class="${cls}">${esc(n)}${n===state.fiche.nom?' (moi)':''}</span>`).join('')||'<span class="soft" style="padding:0">Personne pour l\'instant</span>'}</div>`};
+  $('#reu').innerHTML=`<div class="card ev" style="cursor:default"><div class="date"><b>${esc(dd(e.date).j)}</b>${esc(dd(e.date).m)}</div><div style="flex:1;min-width:0"><b style="font-size:16px">${esc(e.titre)}</b><div class="soft">${esc([e.heure,e.lieu].filter(Boolean).join(' · '))}</div></div></div>
+   <div class="h">${past?'J\'étais :':'Je serai :'}</div>
+   <div class="choice">${['p','e','a'].map(k=>`<button class="${k} ${mine===k?'on':''}" data-rep="${k}">${REPS[k]}</button>`).join('')}</div>
+   ${online()?'':'<p class="soft" style="margin:0">Les réponses des autres membres s\'afficheront quand le tableau Google Sheets sera relié.</p>'}
+   ${grp('p','t-p','Présents')}${grp('e','t-e','Excusés')}${grp('a','t-a','Absents')}`;
+}
+/* --- paramètres (rotarien désigné) --- */
+const FIELDS={
+  bureau:[['nom','Prénom et nom','text'],['fonction','Fonction','text'],['tel','Téléphone','tel'],['email','E-mail','email']],
+  calendrier:[['date','Date','date'],['heure','Heure','text'],['titre','Titre','text'],['type','Type','type'],['lieu','Lieu','text']],
+  membres:[['nom','Prénom et nom','text'],['fonction','Fonction','text']],
+  comite:[['nom','Prénom et nom','text'],['fonction','Fonction au comité','text']]
+};
+let draft=null;
+function drawParam(){
+  const code=store.get('rotary.admin');
+  if(!online()){$('#param').innerHTML='<div class="card empty soft">Les paramètres seront disponibles dès que le tableau Google Sheets du club sera relié à l\'appli.</div>';return}
+  if(!code){
+    $('#param').innerHTML=`<p class="soft" style="margin:0">Réservé au rotarien désigné pour tenir l'appli à jour.</p>
+     <div class="field"><label for="adm">Code administrateur</label><input id="adm" type="password"></div><div class="err" id="adm-err" role="alert"></div>
+     <button class="btn" id="adm-ok">Valider</button>`;return}
+  if(!draft)draft=JSON.parse(JSON.stringify({club:CLUB.club||{},comite:CLUB.comite||[],district:CLUB.district||{},monde:CLUB.monde||{},lieu:CLUB.lieu||'',email:CLUB.email||'',bureau:CLUB.bureau||[],calendrier:CLUB.calendrier||[],membres:CLUB.membres||[]}));
+  const inp=(list,i,[k,l,t])=>t==='type'
+    ?`<div class="field"><label>${l}</label><select data-l="${list}" data-i="${i}" data-k="${k}">${['Réunion','Action','Soirée'].map(o=>`<option ${draft[list][i][k]===o?'selected':''}>${o}</option>`).join('')}</select></div>`
+    :`<div class="field"><label>${l}</label><input type="${t}" data-l="${list}" data-i="${i}" data-k="${k}" value="${esc(draft[list][i][k]||'')}"></div>`;
+  const sec=(list,title,addLabel)=>`<div class="h">${title}</div>${draft[list].map((r,i)=>`<div class="card ed"><div class="two">${FIELDS[list].map(f=>inp(list,i,f)).join('')}</div><button class="del" data-del="${list}" data-i="${i}">Supprimer</button></div>`).join('')}<button class="add" data-add="${list}">+ ${addLabel}</button>`;
+  $('#param').innerHTML=`<div class="h">Le club</div>
+   <div class="card ed"><div class="field"><label for="pa-lieu">Lieu, jour et heure des réunions</label><input id="pa-lieu" data-k="lieu" value="${esc(draft.lieu)}"></div>
+   <div class="field"><label for="pa-mail">E-mail du club</label><input id="pa-mail" type="email" data-k="email" value="${esc(draft.email)}"></div></div>
+   ${PLUS?`   <div class="h">Rotary Lens Louvre</div>
+   <div class="card ed"><div class="field"><label for="pc-pres">Président(e) du club</label><input id="pc-pres" data-c="president" value="${esc(draft.club.president||'')}"></div>
+   <div class="field"><label for="pc-an">Année rotarienne</label><input id="pc-an" data-c="annee" placeholder="ex. 2026-2027" value="${esc(draft.club.annee||'')}"></div>
+   <div class="field"><label for="pc-dev">Devise du président</label><input id="pc-dev" data-c="devise" value="${esc(draft.club.devise||'')}"></div></div>
+   ${sec('comite','Composition du comité','Ajouter un membre du comité')}
+   <div class="h">Rotary district</div>
+   <div class="card ed"><div class="field"><label for="pd-num">Numéro du district</label><input id="pd-num" data-d="numero" inputmode="numeric" value="${esc(draft.district.numero||'')}"></div>
+   <div class="field"><label for="pd-gov">Nom du gouverneur</label><input id="pd-gov" data-d="gouverneur" value="${esc(draft.district.gouverneur||'')}"></div>
+   <div class="field"><label for="pd-dev">Devise du district</label><input id="pd-dev" data-d="devise" value="${esc(draft.district.devise||'')}"></div></div>
+   <div class="h">Rotary monde</div>
+   <div class="card ed"><div class="field"><label for="pm-pres">Président(e) du Rotary International</label><input id="pm-pres" data-m="president" value="${esc(draft.monde.president||'')}"></div>
+   <div class="field"><label for="pm-an">Année rotarienne</label><input id="pm-an" data-m="annee" placeholder="ex. 2026-2027" value="${esc(draft.monde.annee||'')}"></div>
+   <div class="two"><div class="field"><label for="pm-cd">Date de la convention</label><input id="pm-cd" type="date" data-m="convention_date" value="${esc(draft.monde.convention_date||'')}"></div>
+   <div class="field"><label for="pm-cl">Ville de la convention</label><input id="pm-cl" data-m="convention_lieu" value="${esc(draft.monde.convention_lieu||'')}"></div></div></div>`:''}
+   ${sec('bureau','Le bureau','Ajouter un membre du bureau')}
+   ${sec('calendrier','Calendrier','Ajouter un rendez-vous')}
+   ${sec('membres','Membres (trombinoscope)','Ajouter un membre')}
+   <div class="err" id="pa-err" role="alert"></div>
+   <button class="btn" id="pa-save">Enregistrer pour tout le club</button>
+   <button class="linkbtn" id="pa-out">Quitter le mode administrateur</button>`;
+}
+document.addEventListener('input',e=>{
+  const t=e.target;if(!draft||!t.closest('#param'))return;
+  if(t.dataset.c)draft.club[t.dataset.c]=t.value;else if(t.dataset.d)draft.district[t.dataset.d]=t.value;else if(t.dataset.m)draft.monde[t.dataset.m]=t.value;else if(t.dataset.l)draft[t.dataset.l][+t.dataset.i][t.dataset.k]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.value;
+});
+document.addEventListener('change',e=>{const t=e.target;if(draft&&t.dataset.l&&t.tagName==='SELECT')draft[t.dataset.l][+t.dataset.i][t.dataset.k]=t.value});
+function saveParam(){
+  const clean=l=>l.filter(r=>Object.values(r).some(v=>String(v||'').trim()));
+  const club={club:draft.club,comite:clean(draft.comite),district:draft.district,monde:draft.monde,lieu:draft.lieu.trim(),email:draft.email.trim(),bureau:clean(draft.bureau),membres:clean(draft.membres),calendrier:clean(draft.calendrier)};
+  if(club.calendrier.some(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))){$('#pa-err').textContent='Chaque rendez-vous doit avoir une date.';return}
+  $('#pa-err').textContent='';toast('Enregistrement…');
+  fetch(CLUB.presences_url,{method:'POST',body:JSON.stringify({cle:CLE_PRESENCES,code:store.get('rotary.admin'),action:'setclub',club})})
+   .then(r=>r.json()).then(j=>{
+     if(!j.ok){if(j.err==='code'){store.del('rotary.admin');draft=null;drawParam();toast('Code administrateur incorrect')}else toast('Refusé : '+j.err);return}
+     setClub(j.club);store.set('rotary.club',CLUB);draft=null;toast('Enregistré : tout le club voit les changements');show('menu');
+   }).catch(()=>toast('Pas de connexion : rien n\'a été enregistré. Réessayez.'));
+}
+/* --- Rotary Lens Louvre --- */
+function drawLeClub(){
+  const c=CLUB.club||{}, com=(CLUB.comite||[]).filter(m=>m.nom||m.fonction);
+  $('#leclub').innerHTML=`<div class="card big"><small>PRÉSIDENT(E) DU CLUB</small><b>${esc(c.president||'À indiquer')}</b>${c.annee?`<span class="soft">Année ${esc(c.annee)}</span>`:''}</div>
+   <div class="card big"><small>DEVISE DU PRÉSIDENT</small><b style="font-style:italic;font-weight:600">${c.devise?'« '+esc(c.devise)+' »':'À indiquer'}</b></div>
+   <div class="h">Le comité</div>
+   <div class="card list">${com.map(m=>`<div class="row"><div class="av" style="width:44px;height:44px">${initials(m.nom)}</div><div class="c"><b>${esc(m.nom)}</b><span class="soft">${esc(m.fonction)}</span></div></div>`).join('')||'<div class="empty soft">La composition du comité sera indiquée prochainement.</div>'}</div>`;
+}
+/* --- Rotary district --- */
+function drawDistrict(){
+  const d=CLUB.district||{};
+  $('#district').innerHTML=`<div class="card big" style="align-items:center;text-align:center;background:#0F2F63"><small style="color:#F7A81B">DISTRICT</small><b style="font-size:44px;color:#fff;line-height:1.1">${esc(d.numero||'—')}</b></div>
+   <div class="card big"><small>GOUVERNEUR / GOUVERNEURE</small><b>${esc(d.gouverneur||'À indiquer')}</b></div>
+   <div class="card big"><small>DEVISE DU DISTRICT</small><b style="font-style:italic;font-weight:600">${d.devise?'« '+esc(d.devise)+' »':'À indiquer'}</b></div>`;
+}
+/* --- Rotary monde --- */
+function drawMonde(){
+  const m=CLUB.monde||{};
+  let conv='À indiquer';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(m.convention_date||'')){
+    const [y,mo,j]=m.convention_date.split('-').map(Number), d=new Date(y,mo-1,j);
+    conv=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const n=Math.round((d-new Date(new Date().toDateString()))/864e5);
+    if(n>0)conv+=`<div class="soft" style="margin-top:2px">dans ${n} jour${n>1?'s':''}</div>`;
+  }
+  $('#monde').innerHTML=`<div style="display:flex;justify-content:center;padding:8px 0"><img src="logo.png" alt="Rotary International" style="width:110px;height:auto"></div>
+   <div class="card big"><small>PRÉSIDENT(E) DU ROTARY INTERNATIONAL</small><b>${esc(m.president||'À indiquer')}</b>${m.annee?`<span class="soft">Année ${esc(m.annee)}</span>`:''}</div>
+   <div class="card big"><small>CONVENTION INTERNATIONALE</small><b style="text-transform:none">${conv.startsWith('À')?conv:conv.replace(/^./,c=>c.toUpperCase())}</b>${m.convention_lieu?`<span class="soft">${esc(m.convention_lieu)}</span>`:''}</div>`;
+}
+function moveMonth(k){const [y,m]=state.month.split('-').map(Number);const d=new Date(y,m-1+k,1);state.month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');drawCal()}
+$('#m-prev').addEventListener('click',()=>moveMonth(-1));
+$('#m-next').addEventListener('click',()=>moveMonth(1));
+
+/* --- contact --- */
+function drawContact(){
+  $('#lieu').textContent=CLUB.lieu||'À indiquer';
+  $('#bureau').innerHTML=CLUB.bureau.map(p=>`<div class="row"><div class="av" style="width:44px;height:44px">${initials(p.nom)}</div><div class="c"><b>${esc(p.nom)}</b><span class="soft">${esc(p.fonction)}</span></div>${p.tel?`<a class="call tel" href="tel:${esc(p.tel.replace(/\s/g,''))}" aria-label="Appeler ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>`:''}${p.email?`<a class="call mail" href="mailto:${esc(p.email)}" aria-label="Écrire à ${esc(p.nom)}"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>`:''}</div>`).join('')||'<div class="empty soft">Les coordonnées du bureau seront ajoutées prochainement.</div>';
+}
+$('#send').addEventListener('click',()=>{
+  const t=$('#msg').value.trim();
+  if(!t){toast('Écrivez d\'abord votre message.');return}
+  const to=CLUB.email||(CLUB.bureau.find(p=>p.email)||{}).email;
+  if(!to){toast('L\'adresse du club n\'est pas encore renseignée.');return}
+  location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('Message de '+(state.fiche.nom||'un membre')+' (appli RC Lens Louvre)')+'&body='+encodeURIComponent(t);
+});
+
+/* --- clics --- */
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-reu]');if(r&&!r.matches('[data-rep]')){state.reuDate=r.dataset.reu;show('reu');return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)b.dataset.go==='menu'?(window.suzyBack()||show('menu')):show(b.dataset.go);
+  if(b.dataset.type){state.type=b.dataset.type;drawCal()}
+  if(b.dataset.pres){const d=b.dataset.pres,o=['p','e','a',undefined],i=o.indexOf(myRep(d));setRep(d,o[(i+1)%o.length])}
+  if(b.dataset.rep){const k=b.dataset.rep;setRep(state.reuDate,myRep(state.reuDate)===k?undefined:k)}
+  if(b.id==='adm-ok'){const c=$('#adm').value.trim();if(!c){$('#adm-err').textContent='Indiquez le code.';return}
+    callSheet({action:'checkadmin',code:c}).then(j=>{if(j.admin){store.set('rotary.admin',c);drawParam()}else $('#adm-err').textContent='Code incorrect.'}).catch(()=>{$('#adm-err').textContent='Pas de connexion.'})}
+  if(b.dataset.add){draft[b.dataset.add].push({});drawParam()}
+  if(b.dataset.del){draft[b.dataset.del].splice(+b.dataset.i,1);drawParam()}
+  if(b.id==='pa-save')saveParam();
+  if(b.id==='pa-out'){store.del('rotary.admin');draft=null;show('menu')}
+  if(b.id==='logout'){store.del('rotary.user');state.user=null;show('login')}
+});
+start();
+// mise à jour des informations du club depuis GitHub
+fetch(URL_CLUB+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
+  if(!c)return;setClub(c);store.set('rotary.club',CLUB);
+  if(state.cur&&state.cur!=='login'&&state.cur!=='fiche')show(state.cur,false);
+  syncPres();syncClub();
+}).catch(()=>{});
+syncPres();syncClub();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPres()});
+// en cas de bug : message visible au lieu d'une appli figée
+window.addEventListener('error',e=>toast('Erreur : '+(e.message||'inconnue')));
+}
+</script>
+</body>
+</html>
