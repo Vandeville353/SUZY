@@ -88,6 +88,11 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#0F2F63;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:transform .25s;max-width:88%;text-align:center}
 .toast.on{transform:translateX(-50%) translateY(0)}
 .empty{padding:18px;text-align:center}
+.ed{padding:14px;display:flex;flex-direction:column;gap:8px}
+.ed .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ed input,.ed select{height:44px;font-size:15px}
+.del{align-self:flex-end;background:none;border:0;color:#B3261E;font:inherit;font-size:13px;font-weight:600;padding:8px;cursor:pointer}
+.add{height:44px;border:1px dashed #17458F;border-radius:12px;background:#fff;color:#17458F;font:inherit;font-weight:700;cursor:pointer}
 .choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .choice button{height:48px;border-radius:12px;border:1px solid #C5CCD8;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#17458F;cursor:pointer}
 .choice button.on.p{background:#1E7A3C;border-color:#1E7A3C;color:#fff}.choice button.on.e{background:#9A5B00;border-color:#9A5B00;color:#fff}.choice button.on.a{background:#B3261E;border-color:#B3261E;color:#fff}
@@ -144,7 +149,7 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
       <button class="tile" data-go="contact"><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Club contact</button>
     </div>
     <div class="next" id="next"></div>
-    <div style="display:flex;justify-content:center;gap:8px"><button class="linkbtn" data-go="fiche">Modifier ma fiche</button><button class="linkbtn" id="logout">Se déconnecter</button></div>
+    <div style="display:flex;justify-content:center;gap:8px"><button class="linkbtn" data-go="fiche">Ma fiche</button><button class="linkbtn" data-go="param">Paramètres</button><button class="linkbtn" id="logout">Se déconnecter</button></div>
   </div>
   <div class="suzy">SUZY</div>
 </section>
@@ -186,6 +191,13 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 <section class="screen" id="s-reu">
   <div class="top"><button class="back" data-go="menu" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Qui vient ?</h1></div>
   <div class="wrap" id="reu"></div>
+  <div class="suzy">SUZY</div>
+</section>
+
+<!-- ===================== PARAMÈTRES (rotarien désigné) ===================== -->
+<section class="screen" id="s-param">
+  <div class="top"><button class="back" data-go="menu" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Paramètres du club</h1></div>
+  <div class="wrap" id="param"></div>
   <div class="suzy">SUZY</div>
 </section>
 
@@ -245,6 +257,10 @@ function callSheet(params){
   const u=CLUB.presences_url+'?'+new URLSearchParams({cle:CLE_PRESENCES,...params,t:Date.now()});
   return fetch(u,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err||'refus');ROWS=j.rows||[];store.set('rotary.rows',ROWS);return j});
 }
+function syncClub(){
+  if(!online())return;
+  callSheet({action:'club'}).then(j=>{if(j.club){setClub({...j.club,presences_url:CLUB.presences_url});store.set('rotary.club',CLUB);if(state.cur&&!['login','fiche','param'].includes(state.cur))show(state.cur,false)}}).catch(()=>{});
+}
 function syncPres(){
   if(!online())return;
   callSheet({action:'list'}).then(()=>{if(['menu','reu','assid'].includes(state.cur))show(state.cur,false)}).catch(()=>{});
@@ -270,7 +286,7 @@ function show(id,push=true){
   if(push&&state.cur&&state.cur!==id)state.hist.push(state.cur);
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   state.cur=id;window.scrollTo(0,0);
-  ({menu:()=>{state.hist=[];drawMenu()},trombi:drawTrombi,assid:drawAssid,cal:drawCal,contact:drawContact,reu:drawReu,fiche:fillFiche}[id]||(()=>{}))();
+  ({menu:()=>{state.hist=[];drawMenu()},trombi:drawTrombi,assid:drawAssid,cal:drawCal,contact:drawContact,reu:drawReu,param:drawParam,fiche:fillFiche}[id]||(()=>{}))();
 }
 window.suzyBack=function(){
   if(state.cur==='login'||state.cur==='menu')return false;
@@ -368,6 +384,51 @@ function drawReu(){
    ${online()?'':'<p class="soft" style="margin:0">Les réponses des autres membres s\'afficheront quand le tableau Google Sheets sera relié.</p>'}
    ${grp('p','t-p','Présents')}${grp('e','t-e','Excusés')}${grp('a','t-a','Absents')}`;
 }
+/* --- paramètres (rotarien désigné) --- */
+const FIELDS={
+  bureau:[['nom','Prénom et nom','text'],['fonction','Fonction','text'],['tel','Téléphone','tel'],['email','E-mail','email']],
+  calendrier:[['date','Date','date'],['heure','Heure','text'],['titre','Titre','text'],['type','Type','type'],['lieu','Lieu','text']],
+  membres:[['nom','Prénom et nom','text'],['fonction','Fonction','text']]
+};
+let draft=null;
+function drawParam(){
+  const code=store.get('rotary.admin');
+  if(!online()){$('#param').innerHTML='<div class="card empty soft">Les paramètres seront disponibles dès que le tableau Google Sheets du club sera relié à l\'appli.</div>';return}
+  if(!code){
+    $('#param').innerHTML=`<p class="soft" style="margin:0">Réservé au rotarien désigné pour tenir l'appli à jour.</p>
+     <div class="field"><label for="adm">Code administrateur</label><input id="adm" type="password"></div><div class="err" id="adm-err" role="alert"></div>
+     <button class="btn" id="adm-ok">Valider</button>`;return}
+  if(!draft)draft=JSON.parse(JSON.stringify({lieu:CLUB.lieu||'',email:CLUB.email||'',bureau:CLUB.bureau||[],calendrier:CLUB.calendrier||[],membres:CLUB.membres||[]}));
+  const inp=(list,i,[k,l,t])=>t==='type'
+    ?`<div class="field"><label>${l}</label><select data-l="${list}" data-i="${i}" data-k="${k}">${['Réunion','Action','Soirée'].map(o=>`<option ${draft[list][i][k]===o?'selected':''}>${o}</option>`).join('')}</select></div>`
+    :`<div class="field"><label>${l}</label><input type="${t}" data-l="${list}" data-i="${i}" data-k="${k}" value="${esc(draft[list][i][k]||'')}"></div>`;
+  const sec=(list,title,addLabel)=>`<div class="h">${title}</div>${draft[list].map((r,i)=>`<div class="card ed"><div class="two">${FIELDS[list].map(f=>inp(list,i,f)).join('')}</div><button class="del" data-del="${list}" data-i="${i}">Supprimer</button></div>`).join('')}<button class="add" data-add="${list}">+ ${addLabel}</button>`;
+  $('#param').innerHTML=`<div class="h">Le club</div>
+   <div class="card ed"><div class="field"><label for="pa-lieu">Lieu, jour et heure des réunions</label><input id="pa-lieu" data-k="lieu" value="${esc(draft.lieu)}"></div>
+   <div class="field"><label for="pa-mail">E-mail du club</label><input id="pa-mail" type="email" data-k="email" value="${esc(draft.email)}"></div></div>
+   ${sec('bureau','Le bureau','Ajouter un membre du bureau')}
+   ${sec('calendrier','Calendrier','Ajouter un rendez-vous')}
+   ${sec('membres','Membres (trombinoscope)','Ajouter un membre')}
+   <div class="err" id="pa-err" role="alert"></div>
+   <button class="btn" id="pa-save">Enregistrer pour tout le club</button>
+   <button class="linkbtn" id="pa-out">Quitter le mode administrateur</button>`;
+}
+document.addEventListener('input',e=>{
+  const t=e.target;if(!draft||!t.closest('#param'))return;
+  if(t.dataset.l)draft[t.dataset.l][+t.dataset.i][t.dataset.k]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.value;
+});
+document.addEventListener('change',e=>{const t=e.target;if(draft&&t.dataset.l&&t.tagName==='SELECT')draft[t.dataset.l][+t.dataset.i][t.dataset.k]=t.value});
+function saveParam(){
+  const clean=l=>l.filter(r=>Object.values(r).some(v=>String(v||'').trim()));
+  const club={lieu:draft.lieu.trim(),email:draft.email.trim(),bureau:clean(draft.bureau),membres:clean(draft.membres),calendrier:clean(draft.calendrier)};
+  if(club.calendrier.some(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))){$('#pa-err').textContent='Chaque rendez-vous doit avoir une date.';return}
+  $('#pa-err').textContent='';toast('Enregistrement…');
+  fetch(CLUB.presences_url,{method:'POST',body:JSON.stringify({cle:CLE_PRESENCES,code:store.get('rotary.admin'),action:'setclub',club})})
+   .then(r=>r.json()).then(j=>{
+     if(!j.ok){if(j.err==='code'){store.del('rotary.admin');draft=null;drawParam();toast('Code administrateur incorrect')}else toast('Refusé : '+j.err);return}
+     setClub(j.club);store.set('rotary.club',CLUB);draft=null;toast('Enregistré : tout le club voit les changements');show('menu');
+   }).catch(()=>toast('Pas de connexion : rien n\'a été enregistré. Réessayez.'));
+}
 function moveMonth(k){const [y,m]=state.month.split('-').map(Number);const d=new Date(y,m-1+k,1);state.month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');drawCal()}
 $('#m-prev').addEventListener('click',()=>moveMonth(-1));
 $('#m-next').addEventListener('click',()=>moveMonth(1));
@@ -393,6 +454,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.type){state.type=b.dataset.type;drawCal()}
   if(b.dataset.pres){const d=b.dataset.pres,o=['p','e','a',undefined],i=o.indexOf(myRep(d));setRep(d,o[(i+1)%o.length])}
   if(b.dataset.rep){const k=b.dataset.rep;setRep(state.reuDate,myRep(state.reuDate)===k?undefined:k)}
+  if(b.id==='adm-ok'){const c=$('#adm').value.trim();if(!c){$('#adm-err').textContent='Indiquez le code.';return}
+    callSheet({action:'checkadmin',code:c}).then(j=>{if(j.admin){store.set('rotary.admin',c);drawParam()}else $('#adm-err').textContent='Code incorrect.'}).catch(()=>{$('#adm-err').textContent='Pas de connexion.'})}
+  if(b.dataset.add){draft[b.dataset.add].push({});drawParam()}
+  if(b.dataset.del){draft[b.dataset.del].splice(+b.dataset.i,1);drawParam()}
+  if(b.id==='pa-save')saveParam();
+  if(b.id==='pa-out'){store.del('rotary.admin');draft=null;show('menu')}
   if(b.id==='logout'){store.del('rotary.user');state.user=null;show('login')}
 });
 start();
@@ -400,9 +467,9 @@ start();
 fetch(URL_CLUB+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
   if(!c)return;setClub(c);store.set('rotary.club',CLUB);
   if(state.cur&&state.cur!=='login'&&state.cur!=='fiche')show(state.cur,false);
-  syncPres();
+  syncPres();syncClub();
 }).catch(()=>{});
-syncPres();
+syncPres();syncClub();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPres()});
 // en cas de bug : message visible au lieu d'une appli figée
 window.addEventListener('error',e=>toast('Erreur : '+(e.message||'inconnue')));
