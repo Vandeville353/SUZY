@@ -334,12 +334,12 @@ $('#f-fiche').addEventListener('submit',e=>{
 function drawMenu(){
   const f=state.fiche;
   $('#hello').innerHTML=`<div class="av">${avatar(f)}</div><div><b style="font-size:20px">RC Lens Louvre</b><div style="color:#C9D6EE;font-size:13px">Bonjour ${esc((f.nom||'').split(' ')[0])} !</div></div>`;
-  const n=evs().find(e=>e.date>=today());
+  const n=evs().find(e=>e.date>=today()&&(e.type||'Réunion')==='Réunion');
   const nb=n&&online()?ROWS.filter(x=>x.date===n.date&&x.rep==='Présent').length:null;
   const mine=n?myRep(n.date):null;
-  $('#next').innerHTML=`<small>PROCHAIN RENDEZ-VOUS</small>`+(n?`<b>${esc(dd(n.date).j+' '+dd(n.date).m)} · ${esc(n.titre)}</b><div style="color:#C9D6EE;font-size:13px;margin-top:2px">${esc([n.heure,n.lieu].filter(Boolean).join(' · '))}</div>`+
+  $('#next').innerHTML=`<small>DATE DE LA PROCHAINE RÉUNION</small>`+(n?`<b>${esc(dd(n.date).j+' '+dd(n.date).m)} · ${esc(n.titre)}</b><div style="color:#C9D6EE;font-size:13px;margin-top:2px">${esc([n.heure,n.lieu].filter(Boolean).join(' · '))}</div>`+
    (nb!==null?`<div style="margin-top:8px;font-size:14px">${nb} présent${nb>1?'s':''} annoncé${nb>1?'s':''}${mine?' · moi : '+REPS[mine].toLowerCase():''}</div>`:'')+
-   `<button class="btn" data-reu="${esc(n.date)}">${mine?'Voir qui vient':'Je réponds · voir qui vient'}</button>`:`<b>Aucun rendez-vous inscrit pour l'instant</b>`);
+   `<button class="btn" data-reu="${esc(n.date)}">${mine?'Voir qui vient':'Je réponds · voir qui vient'}</button>`:`<b>Aucune réunion inscrite pour l'instant</b>`);
 }
 
 /* --- trombinoscope --- */
